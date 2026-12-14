@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/). Versionado se
 
 Tipos de cambio: `motor`, `regla`, `esquema`, `seguridad`, `script`, `docs`.
 
+## [2.0.1] - 2026-12-14
+
+### script
+- `Find-ClickUpTimeOverlap` solo considera entradas con el mismo `task_id`. Las entradas legadas sin tarea ya no producen falsos solapamientos al registrar tiempo deducido.
+- Test de regresión con una entrada legada sin `task_id`, `id` ni `state`.
+
+### docs
+- `RELEASES.md`: entrada 2.0.1.
+
 ## [2.0.0] - 2026-12-14
 
 ### motor

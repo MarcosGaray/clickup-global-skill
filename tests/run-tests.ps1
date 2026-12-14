@@ -1006,6 +1006,20 @@ try {
         Assert-True (@($defs | ForEach-Object name) -contains 'Duración') 'duración'
     }
 
+    Test-Case 'una entrada legada sin tarea no bloquea el registro' {
+        $timeRoot = Get-ClickUpTimeRoot
+        $legacyPath = Join-Path $timeRoot 'legacy-sin-tarea.json'
+        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+        $legacyJson = '{"entries":[{"phase":"desarrollo","start":"2026-12-14T12:11:00-03:00","end":"2026-12-14T12:35:00-03:00","description":""}]}'
+        [System.IO.File]::WriteAllText($legacyPath, $legacyJson, $utf8NoBom)
+
+        $entry = Register-ClickUpTimeEntry -TaskId 'TASK-LEGACY' -RecordType ventana `
+            -Start '2026-12-14T12:15:00-03:00' -End '2026-12-14T12:20:00-03:00' `
+            -Description 'No debe solaparse con una entrada sin tarea' -SessionId 'time-legacy' -DryRun
+        Assert-True ($entry.dry_run -eq $true) 'debería permitir el registro'
+        Assert-Equal 300000 $entry.duration_ms 'duración'
+    }
+
     Test-Case 'el cronómetro activo local se reporta' {
         $entry = Start-ClickUpTimeEntry -TaskId 'TASK1' -Phase 'desarrollo' -SessionId 'time-h'
         $running = Get-ClickUpRunningEntry -SessionId 'time-h'

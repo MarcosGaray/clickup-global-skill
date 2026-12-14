@@ -4,6 +4,7 @@ Cambios que se ven al usar la skill. El detalle técnico está en [CHANGELOG.md]
 
 | Versión | Fecha | Lo más importante |
 |---|---|---|
+| 2.0.1 | 2026-12-14 | Corrige falso solapamiento con entradas legadas sin tarea |
 | 2.0.0 | 2026-12-14 | Renombre a clickup-global-skill, tiempo genérico y migración automática |
 | 1.8.0 | 2026-12-08 | Registro de tiempo obligatorio en el motor global |
 | 1.7.0 | 2026-12-08 | Compuerta de escritura única para MCP y API |
@@ -17,6 +18,11 @@ Cambios que se ven al usar la skill. El detalle técnico está en [CHANGELOG.md]
 | 1.2.0 | 2026-12-04 | Registro de tiempo local |
 | 1.1.0 | 2026-12-04 | Skills por proyecto |
 | 1.0.0 | 2026-12-04 | Versión inicial |
+
+## v2.0.1
+
+- Corrige el falso solapamiento al registrar tiempo deducido cuando existen entradas legadas sin `task_id`.
+- Las entradas sin tarea ya no bloquean el registro de otras tareas.
 
 ## v2.0.0
 

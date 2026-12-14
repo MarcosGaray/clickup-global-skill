@@ -1,6 +1,6 @@
 {
-    "version":  "2.0.0",
-    "generated":  "2026-12-14T12:26:11.4172445-03:00",
+    "version":  "2.0.1",
+    "generated":  "2026-12-14T14:30:55.4168707-03:00",
     "files":  {
                   "areas/_template.md":  "853eae289fea21e7fc5f5768a5c661f8709d7390b6b01734c5dbb0797ff06ab1",
                   "reference/agents.md":  "fd97ea4c561e5dfc450bc063c9a154733c44a4b61dce2ee9661c4b1585b50c54",
@@ -22,7 +22,7 @@
                   "scripts/check-write.ps1":  "9fb75bac65ae71d9483c8e5f55436f66a3250ebf1c6576f553cba541da051958",
                   "scripts/ClickUpApi.ps1":  "ea3d4d7043cc212566b080b4eb7d8a4c38355773576e17c8d8f914dac886edca",
                   "scripts/ClickUpConfig.ps1":  "5a016db9ec5ceabbc3e1f4fd2361e41c2a3e12cf3aab5d74b752e6ae2d2f83f6",
-                  "scripts/ClickUpTime.ps1":  "fc6e39abd726eaafab260c2c684a8e7269dbcb8a5e4db96ee0bd1cc3dc1850b0",
+                  "scripts/ClickUpTime.ps1":  "f7cbbdde74bcd3b4886985f249e6768a87ed7852db2df96a0ccdc12f5c65c204",
                   "scripts/doctor.ps1":  "af8c930567e533f99c7dee8b769a143e69afbac15a9c02dee4d82084b1871438",
                   "scripts/ensure-git.ps1":  "fe16712ca2a091c013804d9d1d8abb565875fe3ff4fd8e880524e6aea48a57bd",
                   "scripts/ensure-repo.ps1":  "3305dc53017aa2f0e72a49d2f552542d59bb3a4661c565f99a0fe4d4a9931b0e",

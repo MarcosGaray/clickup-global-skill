@@ -242,7 +242,7 @@ function Find-ClickUpTimeOverlap {
         $id = [string](Get-Prop $entry 'id' '')
         if ($IgnoreId -and $id -eq $IgnoreId) { continue }
         $entryTask = [string](Get-Prop $entry 'task_id' '')
-        if ($entryTask -and $entryTask -ne $TaskId) { continue }
+        if ($entryTask -ne $TaskId) { continue }
         $state = [string](Get-Prop $entry 'state' '')
         $startRaw = [string](Get-Prop $entry 'start' '')
         if (-not $startRaw) { continue }

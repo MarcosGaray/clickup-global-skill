@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://example.invalid/clickup-noc/state.schema.json",
-  "title": "Estado de clickup-noc",
+  "$id": "https://example.invalid/clickup-global-skill/state.schema.json",
+  "title": "Estado de clickup-global-skill",
   "type": "object",
   "additionalProperties": false,
   "required": ["setup", "motor", "reglas"],

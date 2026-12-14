@@ -1,4 +1,4 @@
-# AGENTS.md — Mantenimiento de `clickup-noc`
+# AGENTS.md — Mantenimiento de `clickup-global-skill`
 
 > Este archivo es para agentes que **modifican** la skill. No es la skill.
 > La skill que usa el operario es `dist/SKILL.md`.
@@ -10,7 +10,7 @@ Un repositorio que **construye** una skill de ClickUp. No se usa directamente: s
 ## Reglas de mantenimiento
 
 1. **`dist/` es la única fuente de la skill.** Todo lo que el operario recibe vive ahí. Lo que está fuera de `dist/` es documentación, esquemas, tests o herramientas de publicación, y nunca se instala.
-2. **La configuración del usuario no vive acá.** Vive en `%USERPROFILE%\.config\clickup-noc\`. Nunca agregues `profile.json`, `grants.json` ni `state.json` al repo, ni siquiera como ejemplo con datos reales.
+2. **La configuración del usuario no vive acá.** Vive en `%USERPROFILE%\.config\clickup-global-skill\`. Nunca agregues `profile.json`, `grants.json` ni `state.json` al repo, ni siquiera como ejemplo con datos reales.
 3. **Cero datos reales.** Ningún identificador de space, carpeta, lista, campo u opción; ningún nombre de empresa; ningún token; ninguna ruta personal. Todo va como placeholder o como valor ficticio en `examples/`.
 4. **No edites `dist/MANIFEST.json` a mano.** Se genera con `scripts/build-manifest.ps1`. Si lo editás, `scripts/release.ps1` falla.
 5. **Toda regla nueva o modificada se declara en `dist/rules-manifest.json`**, con id estable y marca `inmutable` si el usuario no puede relajarla localmente.

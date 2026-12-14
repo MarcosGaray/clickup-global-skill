@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://example.invalid/clickup-noc/grants.schema.json",
-  "title": "Permisos de clickup-noc",
+  "$id": "https://example.invalid/clickup-global-skill/grants.schema.json",
+  "title": "Permisos de clickup-global-skill",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "grants"],

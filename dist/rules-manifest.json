@@ -1,73 +1,419 @@
 {
-  "version": "1.5.0",
-  "generated": "2026-12-08",
-  "rules": [
-    { "id": "GRD-01", "file": "rules/00-principles.md", "title": "Sin acciones proactivas", "immutable": true, "since": "1.0.0" },
-    { "id": "GRD-02", "file": "rules/00-principles.md", "title": "Escritura solo con permiso", "immutable": true, "since": "1.0.0" },
-    { "id": "GRD-03", "file": "rules/00-principles.md", "title": "Área propia y área ajena", "immutable": true, "since": "1.0.0" },
-    { "id": "GRD-04", "file": "rules/00-principles.md", "title": "Prohibido destruir sin confirmación", "immutable": true, "since": "1.0.0" },
-    { "id": "GRD-05", "file": "rules/00-principles.md", "title": "Nada inventado", "immutable": true, "since": "1.0.0" },
-    { "id": "GRD-06", "file": "rules/00-principles.md", "title": "Diagnóstico antes de escribir", "immutable": true, "since": "1.0.0" },
-    { "id": "GRD-07", "file": "rules/00-principles.md", "title": "Precedencia de la skill del proyecto", "immutable": true, "since": "1.1.0" },
-
-    { "id": "AUTH-01", "file": "rules/01-auth-mcp.md", "title": "El MCP es el canal primario", "immutable": false, "since": "1.0.0" },
-    { "id": "AUTH-02", "file": "rules/01-auth-mcp.md", "title": "Identidad antes de operar", "immutable": true, "since": "1.0.0" },
-    { "id": "AUTH-03", "file": "rules/01-auth-mcp.md", "title": "MCP o API, nunca los dos para la misma operación", "immutable": false, "since": "1.0.0" },
-    { "id": "AUTH-04", "file": "rules/01-auth-mcp.md", "title": "Compuerta antes de mutar por MCP", "immutable": true, "since": "1.4.0" },
-
-    { "id": "API-01", "file": "rules/02-auth-api.md", "title": "El token no es un privilegio de rol", "immutable": false, "since": "1.0.0" },
-    { "id": "API-02", "file": "rules/02-auth-api.md", "title": "Ubicación del token", "immutable": true, "since": "1.0.0" },
-    { "id": "API-03", "file": "rules/02-auth-api.md", "title": "Codificación UTF-8 explícita", "immutable": true, "since": "1.0.0" },
-    { "id": "API-04", "file": "rules/02-auth-api.md", "title": "Límites y reintentos", "immutable": false, "since": "1.0.0" },
-
-    { "id": "ECO-01", "file": "rules/03-call-economy.md", "title": "Una lectura ancha por lote", "immutable": false, "since": "1.0.0" },
-    { "id": "ECO-02", "file": "rules/03-call-economy.md", "title": "Una escritura por tarea", "immutable": false, "since": "1.0.0" },
-    { "id": "ECO-03", "file": "rules/03-call-economy.md", "title": "Cero comentarios de cortesía", "immutable": false, "since": "1.0.0" },
-    { "id": "ECO-04", "file": "rules/03-call-economy.md", "title": "Degradación ordenada de canales", "immutable": false, "since": "1.0.0" },
-
-    { "id": "TASK-01", "file": "rules/04-tasks.md", "title": "Nombres sin prefijos", "immutable": false, "since": "1.0.0" },
-    { "id": "TASK-02", "file": "rules/04-tasks.md", "title": "Cuerpo estándar", "immutable": false, "since": "1.0.0" },
-    { "id": "TASK-03", "file": "rules/04-tasks.md", "title": "Fechas de ciclo de vida con hora", "immutable": true, "since": "1.0.0" },
-    { "id": "TASK-04", "file": "rules/04-tasks.md", "title": "Estimación única por ciclo", "immutable": false, "since": "1.0.0" },
-    { "id": "TASK-05", "file": "rules/04-tasks.md", "title": "Estados desde el perfil", "immutable": false, "since": "1.0.0" },
-    { "id": "TASK-06", "file": "rules/04-tasks.md", "title": "Jerarquía máxima de tres niveles", "immutable": false, "since": "1.0.0" },
-
-    { "id": "EVD-01", "file": "rules/05-evidence.md", "title": "El cuerpo es la fuente de verdad", "immutable": false, "since": "1.0.0" },
-    { "id": "EVD-02", "file": "rules/05-evidence.md", "title": "Comentarios solo a pedido", "immutable": true, "since": "1.0.0" },
-    { "id": "EVD-03", "file": "rules/05-evidence.md", "title": "Merge por sección", "immutable": false, "since": "1.0.0" },
-    { "id": "EVD-04", "file": "rules/05-evidence.md", "title": "Contenido de la evidencia", "immutable": false, "since": "1.0.0" },
-
-    { "id": "AUD-01", "file": "rules/06-audit.md", "title": "Diagnóstico primero", "immutable": true, "since": "1.0.0" },
-    { "id": "AUD-02", "file": "rules/06-audit.md", "title": "Jerarquía desde abajo", "immutable": false, "since": "1.0.0" },
-    { "id": "AUD-03", "file": "rules/06-audit.md", "title": "Auditoría de contenido", "immutable": false, "since": "1.0.0" },
-    { "id": "AUD-04", "file": "rules/06-audit.md", "title": "Auditoría solo a pedido", "immutable": true, "since": "1.0.0" },
-
-    { "id": "ESC-01", "file": "rules/07-escalation.md", "title": "Cuándo preguntar", "immutable": true, "since": "1.0.0" },
-    { "id": "ESC-02", "file": "rules/07-escalation.md", "title": "Cuándo detenerse", "immutable": true, "since": "1.0.0" },
-    { "id": "ESC-03", "file": "rules/07-escalation.md", "title": "Cómo preguntar", "immutable": false, "since": "1.0.0" },
-    { "id": "ESC-04", "file": "rules/07-escalation.md", "title": "Cómo reportar un bloqueo", "immutable": false, "since": "1.0.0" },
-    { "id": "ESC-05", "file": "rules/07-escalation.md", "title": "Propuestas de cambio", "immutable": true, "since": "1.0.0" },
-    { "id": "ESC-06", "file": "rules/07-escalation.md", "title": "Nunca modificar el motor", "immutable": true, "since": "1.3.0" },
-
-    { "id": "TIME-01", "file": "rules/08-time.md", "title": "El cronómetro nativo no se toca", "immutable": true, "since": "1.2.0" },
-    { "id": "TIME-02", "file": "rules/08-time.md", "title": "Registro local primero, envío después", "immutable": true, "since": "1.2.0" },
-    { "id": "TIME-03", "file": "rules/08-time.md", "title": "Cronómetro activo: informar, no tocar", "immutable": true, "since": "1.2.0" },
-    { "id": "TIME-04", "file": "rules/08-time.md", "title": "Misma tarea: no duplicar", "immutable": true, "since": "1.2.0" },
-    { "id": "TIME-05", "file": "rules/08-time.md", "title": "Una entrada por fase", "immutable": false, "since": "1.2.0" },
-    { "id": "TIME-06", "file": "rules/08-time.md", "title": "Las fechas salen del registro real", "immutable": true, "since": "1.2.0" },
-    { "id": "TIME-07", "file": "rules/08-time.md", "title": "Exactas, sin redondear", "immutable": false, "since": "1.2.0" },
-    { "id": "TIME-08", "file": "rules/08-time.md", "title": "Entradas pendientes", "immutable": false, "since": "1.2.0" },
-    { "id": "TIME-09", "file": "rules/08-time.md", "title": "El tiempo se registra siempre", "immutable": true, "since": "1.5.0" },
-
-    { "id": "SEC-01", "file": "rules/09-sensitive.md", "title": "Zonas restringidas", "immutable": true, "since": "1.3.0" },
-    { "id": "SEC-02", "file": "rules/09-sensitive.md", "title": "Autorización para el resto", "immutable": true, "since": "1.3.0" },
-    { "id": "SEC-03", "file": "rules/09-sensitive.md", "title": "Nunca fuera de ClickUp", "immutable": true, "since": "1.3.0" },
-    { "id": "SEC-04", "file": "rules/09-sensitive.md", "title": "Nunca modificar ni eliminar", "immutable": true, "since": "1.3.0" },
-    { "id": "SEC-05", "file": "rules/09-sensitive.md", "title": "Aparición accidental", "immutable": true, "since": "1.3.0" },
-
-    { "id": "DOC-01", "file": "rules/10-docs.md", "title": "La documentación vive en Docs", "immutable": false, "since": "1.3.0" },
-    { "id": "DOC-02", "file": "rules/10-docs.md", "title": "Nunca eliminar documentos ni páginas", "immutable": true, "since": "1.3.0" },
-    { "id": "DOC-03", "file": "rules/10-docs.md", "title": "Escritura con permiso documentar", "immutable": false, "since": "1.3.0" },
-    { "id": "DOC-04", "file": "rules/10-docs.md", "title": "Páginas restringidas", "immutable": true, "since": "1.3.0" }
-  ]
+    "version":  "1.6.0",
+    "generated":  "2026-12-14",
+    "rules":  [
+                  {
+                      "id":  "GRD-01",
+                      "file":  "rules/00-principles.md",
+                      "title":  "Sin acciones proactivas",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "GRD-02",
+                      "file":  "rules/00-principles.md",
+                      "title":  "Escritura solo con permiso",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "GRD-03",
+                      "file":  "rules/00-principles.md",
+                      "title":  "Área propia y área ajena",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "GRD-04",
+                      "file":  "rules/00-principles.md",
+                      "title":  "Prohibido destruir sin confirmación",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "GRD-05",
+                      "file":  "rules/00-principles.md",
+                      "title":  "Nada inventado",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "GRD-06",
+                      "file":  "rules/00-principles.md",
+                      "title":  "Diagnóstico antes de escribir",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "GRD-07",
+                      "file":  "rules/00-principles.md",
+                      "title":  "Precedencia de la skill del proyecto",
+                      "immutable":  true,
+                      "since":  "1.1.0"
+                  },
+                  {
+                      "id":  "AUTH-01",
+                      "file":  "rules/01-auth-mcp.md",
+                      "title":  "El MCP es el canal primario",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "AUTH-02",
+                      "file":  "rules/01-auth-mcp.md",
+                      "title":  "Identidad antes de operar",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "AUTH-03",
+                      "file":  "rules/01-auth-mcp.md",
+                      "title":  "MCP o API, nunca los dos para la misma operación",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "AUTH-04",
+                      "file":  "rules/01-auth-mcp.md",
+                      "title":  "Compuerta antes de mutar por MCP",
+                      "immutable":  true,
+                      "since":  "1.4.0"
+                  },
+                  {
+                      "id":  "API-01",
+                      "file":  "rules/02-auth-api.md",
+                      "title":  "El token no es un privilegio de rol",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "API-02",
+                      "file":  "rules/02-auth-api.md",
+                      "title":  "Ubicación del token",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "API-03",
+                      "file":  "rules/02-auth-api.md",
+                      "title":  "Codificación UTF-8 explícita",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "API-04",
+                      "file":  "rules/02-auth-api.md",
+                      "title":  "Límites y reintentos",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "ECO-01",
+                      "file":  "rules/03-call-economy.md",
+                      "title":  "Una lectura ancha por lote",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "ECO-02",
+                      "file":  "rules/03-call-economy.md",
+                      "title":  "Una escritura por tarea",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "ECO-03",
+                      "file":  "rules/03-call-economy.md",
+                      "title":  "Cero comentarios de cortesía",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "ECO-04",
+                      "file":  "rules/03-call-economy.md",
+                      "title":  "Degradación ordenada de canales",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "TASK-01",
+                      "file":  "rules/04-tasks.md",
+                      "title":  "Nombres sin prefijos",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "TASK-02",
+                      "file":  "rules/04-tasks.md",
+                      "title":  "Cuerpo estándar",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "TASK-03",
+                      "file":  "rules/04-tasks.md",
+                      "title":  "Fechas de ciclo de vida con hora",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "TASK-04",
+                      "file":  "rules/04-tasks.md",
+                      "title":  "Estimación única por ciclo",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "TASK-05",
+                      "file":  "rules/04-tasks.md",
+                      "title":  "Estados desde el perfil",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "TASK-06",
+                      "file":  "rules/04-tasks.md",
+                      "title":  "Jerarquía máxima de tres niveles",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "EVD-01",
+                      "file":  "rules/05-evidence.md",
+                      "title":  "El cuerpo es la fuente de verdad",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "EVD-02",
+                      "file":  "rules/05-evidence.md",
+                      "title":  "Comentarios solo a pedido",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "EVD-03",
+                      "file":  "rules/05-evidence.md",
+                      "title":  "Merge por sección",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "EVD-04",
+                      "file":  "rules/05-evidence.md",
+                      "title":  "Contenido de la evidencia",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "AUD-01",
+                      "file":  "rules/06-audit.md",
+                      "title":  "Diagnóstico primero",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "AUD-02",
+                      "file":  "rules/06-audit.md",
+                      "title":  "Jerarquía desde abajo",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "AUD-03",
+                      "file":  "rules/06-audit.md",
+                      "title":  "Auditoría de contenido",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "AUD-04",
+                      "file":  "rules/06-audit.md",
+                      "title":  "Auditoría solo a pedido",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "ESC-01",
+                      "file":  "rules/07-escalation.md",
+                      "title":  "Cuándo preguntar",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "ESC-02",
+                      "file":  "rules/07-escalation.md",
+                      "title":  "Cuándo detenerse",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "ESC-03",
+                      "file":  "rules/07-escalation.md",
+                      "title":  "Cómo preguntar",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "ESC-04",
+                      "file":  "rules/07-escalation.md",
+                      "title":  "Cómo reportar un bloqueo",
+                      "immutable":  false,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "ESC-05",
+                      "file":  "rules/07-escalation.md",
+                      "title":  "Propuestas de cambio",
+                      "immutable":  true,
+                      "since":  "1.0.0"
+                  },
+                  {
+                      "id":  "ESC-06",
+                      "file":  "rules/07-escalation.md",
+                      "title":  "Nunca modificar el motor",
+                      "immutable":  true,
+                      "since":  "1.3.0"
+                  },
+                  {
+                      "id":  "TIME-01",
+                      "file":  "rules/08-time.md",
+                      "title":  "El cronómetro nativo no se toca",
+                      "immutable":  true,
+                      "since":  "1.2.0"
+                  },
+                  {
+                      "id":  "TIME-02",
+                      "file":  "rules/08-time.md",
+                      "title":  "Registro local primero, envío después",
+                      "immutable":  true,
+                      "since":  "1.2.0"
+                  },
+                  {
+                      "id":  "TIME-03",
+                      "file":  "rules/08-time.md",
+                      "title":  "Cronómetro activo: informar, no tocar",
+                      "immutable":  true,
+                      "since":  "1.2.0"
+                  },
+                  {
+                      "id":  "TIME-04",
+                      "file":  "rules/08-time.md",
+                      "title":  "Misma tarea: no duplicar",
+                      "immutable":  true,
+                      "since":  "1.2.0"
+                  },
+                  {
+                      "id":  "TIME-05",
+                      "file":  "rules/08-time.md",
+                      "title":  "Una entrada por fase y tipo",
+                      "immutable":  false,
+                      "since":  "1.2.0"
+                  },
+                  {
+                      "id":  "TIME-06",
+                      "file":  "rules/08-time.md",
+                      "title":  "Las fechas salen del registro real",
+                      "immutable":  true,
+                      "since":  "1.2.0"
+                  },
+                  {
+                      "id":  "TIME-07",
+                      "file":  "rules/08-time.md",
+                      "title":  "Exactas, sin redondear",
+                      "immutable":  false,
+                      "since":  "1.2.0"
+                  },
+                  {
+                      "id":  "TIME-08",
+                      "file":  "rules/08-time.md",
+                      "title":  "Entradas pendientes",
+                      "immutable":  false,
+                      "since":  "1.2.0"
+                  },
+                  {
+                      "id":  "TIME-09",
+                      "file":  "rules/08-time.md",
+                      "title":  "El tiempo se registra siempre",
+                      "immutable":  true,
+                      "since":  "1.5.0"
+                  },
+                  {
+                      "id":  "TIME-10",
+                      "file":  "rules/08-time.md",
+                      "title":  "Inspección de los campos de tiempo",
+                      "immutable":  true,
+                      "since":  "2.0.0"
+                  },
+                  {
+                      "id":  "TIME-11",
+                      "file":  "rules/08-time.md",
+                      "title":  "Tiempo deducido de la evidencia",
+                      "immutable":  false,
+                      "since":  "2.0.0"
+                  },
+                  {
+                      "id":  "SEC-01",
+                      "file":  "rules/09-sensitive.md",
+                      "title":  "Zonas restringidas",
+                      "immutable":  true,
+                      "since":  "1.3.0"
+                  },
+                  {
+                      "id":  "SEC-02",
+                      "file":  "rules/09-sensitive.md",
+                      "title":  "Autorización para el resto",
+                      "immutable":  true,
+                      "since":  "1.3.0"
+                  },
+                  {
+                      "id":  "SEC-03",
+                      "file":  "rules/09-sensitive.md",
+                      "title":  "Nunca fuera de ClickUp",
+                      "immutable":  true,
+                      "since":  "1.3.0"
+                  },
+                  {
+                      "id":  "SEC-04",
+                      "file":  "rules/09-sensitive.md",
+                      "title":  "Nunca modificar ni eliminar",
+                      "immutable":  true,
+                      "since":  "1.3.0"
+                  },
+                  {
+                      "id":  "SEC-05",
+                      "file":  "rules/09-sensitive.md",
+                      "title":  "Aparición accidental",
+                      "immutable":  true,
+                      "since":  "1.3.0"
+                  },
+                  {
+                      "id":  "DOC-01",
+                      "file":  "rules/10-docs.md",
+                      "title":  "La documentación vive en Docs",
+                      "immutable":  false,
+                      "since":  "1.3.0"
+                  },
+                  {
+                      "id":  "DOC-02",
+                      "file":  "rules/10-docs.md",
+                      "title":  "Nunca eliminar documentos ni páginas",
+                      "immutable":  true,
+                      "since":  "1.3.0"
+                  },
+                  {
+                      "id":  "DOC-03",
+                      "file":  "rules/10-docs.md",
+                      "title":  "Escritura con permiso documentar",
+                      "immutable":  false,
+                      "since":  "1.3.0"
+                  },
+                  {
+                      "id":  "DOC-04",
+                      "file":  "rules/10-docs.md",
+                      "title":  "Páginas restringidas",
+                      "immutable":  true,
+                      "since":  "1.3.0"
+                  }
+              ]
 }

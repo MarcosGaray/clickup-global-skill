@@ -55,9 +55,11 @@ Orden, de mayor a menor:
 2. Esta skill.
 3. Defaults del motor.
 
-La skill del proyecto se declara en `<raíz>/.agents/skills/clickup-noc-<slug>/SKILL.md` con `extends: clickup-noc`. Se carga **después** de esta y gana en reglas de dominio.
+La skill del proyecto se declara en `<raíz>/.agents/skills/clickup-global-skill-<slug>/SKILL.md` con `extends: clickup-global-skill`. Se carga **después** de esta y gana en reglas de dominio.
 
-Si el proyecto tiene **varios** skills de ClickUp, se aplica la extensión (`clickup-noc-*`) por defecto. No se pregunta. El skill anterior queda en el repositorio, intacto: no se depreca, no se edita, no se borra.
+La convención heredada `clickup-noc-<slug>` con `extends: clickup-noc` se acepta durante la transición. Se informa y se ofrece migrarla con `scripts\update.ps1`.
+
+Si el proyecto tiene **varios** skills de ClickUp, se aplica la extensión (`clickup-global-skill-*`) por defecto. No se pregunta. El skill anterior queda en el repositorio, intacto: no se depreca, no se edita, no se borra.
 
 Si el proyecto solo tiene un skill de ClickUp **sin** `extends`, se aplica esta skill y se informa que falta la extensión.
 

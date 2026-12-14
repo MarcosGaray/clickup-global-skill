@@ -45,13 +45,15 @@ function ConvertTo-GitHubSlug {
 }
 
 $result = [ordered]@{
-    ok               = $false
-    actual           = ''
-    remota           = ''
-    hay_actualizacion = $false
-    omitido          = $false
-    revisado         = ''
-    error            = ''
+    ok                  = $false
+    actual              = ''
+    remota              = ''
+    hay_actualizacion   = $false
+    cambio_mayor        = $false
+    renombre_requerido  = $false
+    omitido             = $false
+    revisado            = ''
+    error               = ''
 }
 
 try {
@@ -123,7 +125,7 @@ try {
         $url = "https://raw.githubusercontent.com/$slug/HEAD/VERSION"
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 5 `
-            -Headers @{ 'User-Agent' = 'clickup-noc' }
+            -Headers @{ 'User-Agent' = 'clickup-global-skill' }
         $remote = ([string]$response.Content).Trim()
     }
 
@@ -135,6 +137,18 @@ try {
 
     try {
         $result.hay_actualizacion = ([version]$remote -gt [version]$result.actual)
+        $actualParsed = [version]$result.actual
+        $remoteParsed = [version]$remote
+        $result.cambio_mayor = ($remoteParsed.Major -gt $actualParsed.Major)
+
+        $skillFile = Join-Path (Split-Path -Parent $PSScriptRoot) 'SKILL.md'
+        $installedName = ''
+        if (Test-Path -LiteralPath $skillFile) {
+            $skillText = [System.IO.File]::ReadAllText($skillFile, [System.Text.Encoding]::UTF8)
+            $nameMatch = [regex]::Match($skillText, '(?m)^name\s*:\s*(\S+)')
+            if ($nameMatch.Success) { $installedName = $nameMatch.Groups[1].Value }
+        }
+        $result.renombre_requerido = ($result.cambio_mayor -or ($installedName -and $installedName -ne 'clickup-global-skill'))
     }
     catch {
         throw "Versión remota inválida: $remote"

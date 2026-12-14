@@ -4,6 +4,7 @@ Cambios que se ven al usar la skill. El detalle técnico está en [CHANGELOG.md]
 
 | Versión | Fecha | Lo más importante |
 |---|---|---|
+| 2.0.0 | 2026-12-14 | Renombre a clickup-global-skill, tiempo genérico y migración automática |
 | 1.8.0 | 2026-12-08 | Registro de tiempo obligatorio en el motor global |
 | 1.7.0 | 2026-12-08 | Compuerta de escritura única para MCP y API |
 | 1.6.0 | 2026-12-05 | Repo auto-trackeado, agentes genéricos y aviso de actualizaciones |
@@ -16,6 +17,14 @@ Cambios que se ven al usar la skill. El detalle técnico está en [CHANGELOG.md]
 | 1.2.0 | 2026-12-04 | Registro de tiempo local |
 | 1.1.0 | 2026-12-04 | Skills por proyecto |
 | 1.0.0 | 2026-12-04 | Versión inicial |
+
+## v2.0.0
+
+- La skill se llama `clickup-global-skill`. La actualización migra el motor, la configuración y todas las extensiones configuradas después de una única confirmación.
+- El tiempo se adapta a cualquier área: fases `planificacion`, `ejecucion` y `verificacion`; tipos `esfuerzo` y `ventana`.
+- Al crear o cerrar una tarea se inspeccionan los campos de tiempo y se propone el registro. En modo ejecución sin plan se aplica por defecto.
+- El tiempo deducido sale de mensajes, capturas, logs o datos provistos, con fuente y confianza. Nunca se inventan horas.
+- Las instalaciones y extensiones con el nombre anterior se aceptan como legado durante la transición.
 
 ## v1.8.0
 

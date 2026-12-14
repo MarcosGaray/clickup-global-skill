@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Diagnóstico de clickup-noc.
+    Diagnóstico de clickup-global-skill.
 
 .DESCRIPTION
     Valida configuración, motor, permisos, proyectos, documentación y zonas
@@ -101,7 +101,11 @@ if ($null -eq $profile) {
     Add-Check 'Configuración' 'FAIL' 'No existe profile.json. Ejecutá la entrevista de configuración.'
 }
 else {
-    Add-Check 'Configuración' 'OK' (Get-ClickUpConfigRoot)
+    $configRoot = Get-ClickUpConfigRoot
+    Add-Check 'Configuración' 'OK' $configRoot
+    if ($configRoot -match '\\\.config\\clickup-noc$') {
+        Add-Check 'Configuración legada' 'WARN' 'La raíz heredada sigue en uso. Migrar con scripts\update.ps1.'
+    }
 }
 
 $shapeErrors = Test-ClickUpProfileShape -Profile $profile
@@ -235,17 +239,25 @@ if ($null -ne $profile) {
         }
 
         $skillsDir = Join-Path $root '.agents\skills'
-        $own = @()
+        $newOwn = @()
+        $legacyOwn = @()
         $foreign = @()
         if (Test-Path -LiteralPath $skillsDir) {
-            $own = @(Get-ChildItem -LiteralPath $skillsDir -Directory -ErrorAction SilentlyContinue |
+            $newOwn = @(Get-ChildItem -LiteralPath $skillsDir -Directory -ErrorAction SilentlyContinue |
+                    Where-Object { $_.Name -like 'clickup-global-skill-*' })
+            $legacyOwn = @(Get-ChildItem -LiteralPath $skillsDir -Directory -ErrorAction SilentlyContinue |
                     Where-Object { $_.Name -like 'clickup-noc-*' })
             $foreign = @(Get-ChildItem -LiteralPath $skillsDir -Directory -ErrorAction SilentlyContinue |
-                    Where-Object { $_.Name -like 'clickup*' -and $_.Name -notlike 'clickup-noc*' })
+                    Where-Object { $_.Name -like 'clickup*' -and $_.Name -notlike 'clickup-global-skill*' -and $_.Name -notlike 'clickup-noc-*' })
+        }
+
+        $own = @(if ($newOwn.Count -gt 0) { $newOwn } else { $legacyOwn })
+        if ($legacyOwn.Count -gt 0) {
+            Add-Check "Proyecto $slug" 'WARN' 'Extensión heredada clickup-noc-*: migrar con scripts\update.ps1.'
         }
 
         if ($own.Count -eq 0) {
-            Add-Check "Proyecto $slug" 'FAIL' 'Falta la skill de extensión obligatoria (.agents/skills/clickup-noc-<slug>).'
+            Add-Check "Proyecto $slug" 'FAIL' 'Falta la skill de extensión obligatoria (.agents/skills/clickup-global-skill-<slug> o clickup-noc-<slug>).'
             continue
         }
 
@@ -258,8 +270,12 @@ if ($null -ne $profile) {
 
             $lines = [System.IO.File]::ReadAllLines($skillFile, [System.Text.Encoding]::UTF8)
             $front = Get-SkillFrontmatter -Lines $lines
-            if ($front['extends'] -ne 'clickup-noc') {
-                Add-Check "Proyecto $slug" 'FAIL' "$($dir.Name) no declara extends: clickup-noc."
+            $extends = [string]$front['extends']
+            if ($extends -eq 'clickup-noc') {
+                Add-Check "Proyecto $slug" 'WARN' "$($dir.Name) usa extends: clickup-noc. Migrar con scripts\update.ps1."
+            }
+            elseif ($extends -ne 'clickup-global-skill') {
+                Add-Check "Proyecto $slug" 'FAIL' "$($dir.Name) no declara extends: clickup-global-skill."
                 continue
             }
 
@@ -274,7 +290,7 @@ if ($null -ne $profile) {
                 $min = ($requires -replace '^[>=<\s]+', '').Trim()
                 try {
                     if ([version]$installedVersion -lt [version]$min) {
-                        Add-Check "Proyecto $slug" 'FAIL' "Requiere clickup-noc $requires y está instalado $installedVersion."
+                        Add-Check "Proyecto $slug" 'FAIL' "Requiere clickup-global-skill $requires y está instalado $installedVersion."
                         continue
                     }
                 }
@@ -383,7 +399,7 @@ if ($Offline) {
 }
 else {
     $tokenPath = Get-ClickUpTokenPath
-    $hasToken = ((Test-Path -LiteralPath $tokenPath) -or [bool]$env:CLICKUP_NOC_TOKEN)
+    $hasToken = ((Test-Path -LiteralPath $tokenPath) -or [bool]$env:CLICKUP_GLOBAL_TOKEN -or [bool]$env:CLICKUP_NOC_TOKEN)
 
     if ($hasToken) {
         Add-Check 'Token' 'OK' 'Presente: validación por API'

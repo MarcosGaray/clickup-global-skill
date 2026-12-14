@@ -13,7 +13,7 @@ Consecuencia: el control no está en el token, está en el script y en los permi
 ## API-02 · Dónde vive el token
 
 ```
-%USERPROFILE%\.config\clickup-noc\token
+%USERPROFILE%\.config\clickup-global-skill\token
 ```
 
 Nunca en el repositorio, nunca en el perfil, nunca en un mensaje de chat. El agente no pide el token: pide la ruta del archivo y lo lee.

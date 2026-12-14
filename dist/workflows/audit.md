@@ -23,6 +23,9 @@ Paginación: 100 por página, cortar en última página o con menos de 100.
 | Fechas de ciclo de vida sin hora | Identificador y campo |
 | Tareas cerradas sin tiempo ni dispensa | Lista, identificador y nombre |
 | Tareas activas sin entrada de tiempo abierta | Lista, identificador y nombre |
+| Entradas deducidas sin fuente o confianza | Identificador de tarea y entrada |
+| Ventanas sin evidencia verificable | Identificador de tarea y rango |
+| Tiempo registrado sin `time_tracking` vigente | Lista y permiso faltante |
 | Listas sin permiso `time_tracking` | Lista y área |
 
 ## Cómo se reporta

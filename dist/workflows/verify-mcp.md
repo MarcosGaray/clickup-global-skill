@@ -22,7 +22,7 @@ Cuando no hay token de API, el agente verifica con MCP y **registra lo verificad
 
 ## Formato
 
-`%USERPROFILE%\.config\clickup-noc\evidence\mcp.json`
+`%USERPROFILE%\.config\clickup-global-skill\evidence\mcp.json`
 
 ```json
 {

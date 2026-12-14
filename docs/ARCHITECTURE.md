@@ -6,7 +6,7 @@ Motor y configuración viven en árboles separados. La actualización solo sabe 
 
 ```
 Instalación (motor, reemplazable; una por agente)
-  <carpeta global de skills del agente>\clickup-noc\
+  <carpeta global de skills del agente>\clickup-global-skill\
     SKILL.md
     rules/
     workflows/
@@ -23,7 +23,7 @@ Instalación (motor, reemplazable; una por agente)
     VERSION
 
 Configuración (usuario, intocable)
-  %USERPROFILE%\.config\clickup-noc\
+  %USERPROFILE%\.config\clickup-global-skill\
     profile.json
     grants.json
     state.json
@@ -61,6 +61,7 @@ Configuración (usuario, intocable)
 4. Copiar los archivos nuevos.
 5. Escribir MANIFEST.json y VERSION nuevos.
 6. Migrar profile.json de forma aditiva (solo agrega claves con default).
+6b. Si la versión cambia el nombre o la convención de extensiones, migrar instalaciones, configuración y extensiones configuradas.
 7. Comparar rules-manifest.json contra las reglas aceptadas en state.json.
    - Regla nueva o modificada: exigir aceptación antes de habilitar escrituras.
 8. Actualizar motor.ultimo_chequeo y motor.version_remota para no avisar de la versión recién instalada.
@@ -90,6 +91,17 @@ La skill es genérica. El motor se instala en la carpeta global de skills del ag
 - Una migración **solo agrega** claves con valores por defecto. Nunca reescribe un valor existente.
 - Si el perfil es más nuevo que el motor, el motor se niega a ejecutar y lo informa. No hay downgrade silencioso.
 
+## Migración de nombre
+
+La versión 2.0.0 renombra la skill de `clickup-noc` a `clickup-global-skill`.
+
+- La configuración se copia de `%USERPROFILE%\.config\clickup-noc\` a `%USERPROFILE%\.config\clickup-global-skill\` sin borrar la anterior.
+- Las instalaciones registradas con el nombre viejo se copian al directorio hermano nuevo y se vuelven a registrar.
+- Cada extensión de `profile.proyectos[]` se renombra y se actualiza en su frontmatter (`name`, `extends`, `requires`).
+- Se reemplazan las referencias al nombre anterior; el contenido de dominio no se reescribe.
+- La migración es idempotente y se puede previsualizar con `update.ps1 -DryRun`.
+- Las referencias viejas se aceptan como legado durante la transición.
+
 ## Manifiesto de reglas
 
 ```json
@@ -117,7 +129,8 @@ La skill es genérica. El motor se instala en la carpeta global de skills del ag
 skill del proyecto  >  skill global  >  defaults del motor
 ```
 
-- La skill del proyecto vive en `<repo>/.agents/skills/clickup-noc-<slug>/` y declara `extends: clickup-noc`.
+- La skill del proyecto vive en `<repo>/.agents/skills/clickup-global-skill-<slug>/` y declara `extends: clickup-global-skill`.
+- La convención heredada `clickup-noc-<slug>` con `extends: clickup-noc` se acepta durante la transición y se migra con `update.ps1`.
 - Gana en reglas de dominio: qué se hace, dónde, con qué estados y con qué nombres.
 - La global retiene el piso de plataforma: transporte, credenciales, codificación y `GRD-04`.
 - Una skill de ClickUp sin `extends` no se mezcla: se pregunta.

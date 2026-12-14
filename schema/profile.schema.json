@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://example.invalid/clickup-noc/profile.schema.json",
-  "title": "Perfil de clickup-noc",
+  "$id": "https://example.invalid/clickup-global-skill/profile.schema.json",
+  "title": "Perfil de clickup-global-skill",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "empresa", "workspaces", "canales", "areas"],
@@ -94,7 +94,7 @@
         "min_segundos": { "type": "integer", "minimum": 0 },
         "fases": {
           "type": "array",
-          "items": { "type": "string", "enum": ["planificacion", "desarrollo", "pruebas"] },
+          "items": { "type": "string", "enum": ["planificacion", "ejecucion", "verificacion", "desarrollo", "pruebas"] },
           "uniqueItems": true
         }
       }

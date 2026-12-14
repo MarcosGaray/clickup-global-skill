@@ -112,3 +112,22 @@ La API de Docs no está en v2. `GET /api/v2/workspace/.../docs/...` devuelve 404
 | Fecha de inicio de desarrollo | Paso a desarrollo, con hora |
 | Fecha de fin de desarrollo | Cierre, con hora |
 | Fecha de cierre automática | La plataforma. **No** es fuente de verdad |
+## Tiempo
+
+| Acción | Endpoint |
+|---|---|
+| Tarea con time_estimate y time_spent | `GET task/{task_id}` |
+| Entradas de una tarea | `GET task/{task_id}/time` |
+| Entradas del workspace | `GET team/{team_id}/time_entries` |
+| Cronómetro nativo (solo lectura) | `GET team/{team_id}/time_entries/current` |
+| Crear entrada manual | `POST team/{team_id}/time_entries` |
+
+La entrada manual usa `tid`, `start`, `end`, `duration`, `description` y `billable`. `start` y `end` van en milisegundos. Se permiten ventanas pasadas.
+
+`GET task` devuelve `time_estimate` y `time_spent` en milisegundos. `time_spent` es el agregado; no reemplaza el detalle de entradas.
+
+`GET task/{id}/time` y `GET team/{id}/time_entries` pueden devolver 403 o vacío según permisos y plan. Si no hay acceso, usar `time_spent` y el registro local, e informar la limitación.
+
+El cronómetro nativo nunca se inicia ni se detiene desde la skill. Solo se lee para detectar conflictos.
+
+Los campos de tiempo de una lista se descubren con `GET list/{list_id}/field`. No se asumen nombres ni IDs: se filtran por tipo fecha/duración/estimación y por nombre relacionado.

@@ -4,6 +4,32 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/). Versionado se
 
 Tipos de cambio: `motor`, `regla`, `esquema`, `seguridad`, `script`, `docs`.
 
+## [2.0.0] - 2026-12-14
+
+### motor
+- La skill pasa a llamarse `clickup-global-skill` (antes `clickup-noc`). Se actualizan repo, instalación, configuración, variables de entorno, esquemas y documentación.
+- Migración automática de la configuración legada a `%USERPROFILE%\.config\clickup-global-skill\`, sin borrar la anterior.
+- La actualización migra todas las instalaciones registradas y todas las extensiones de `profile.proyectos[]`: renombra carpetas, actualiza `name`, `extends: clickup-global-skill` y `requires`, conserva el contenido de dominio y respalda el `SKILL.md` original.
+- `update.ps1` acepta `-DryRun` y `-Json`, es idempotente y reporta omitidos y conflictos.
+- Se aceptan las rutas, variables y extensiones heredadas `clickup-noc` durante la transición.
+
+### regla
+- `TIME-10`: al crear o cerrar una tarea se inventarían los campos de tiempo nativos, los campos de fecha/duración de la lista, las entradas y el cronómetro nativo.
+- `TIME-11`: tiempo deducido de la evidencia (mensajes, capturas, logs o datos provistos), con fuente, confianza, máximo de 24 horas y sin solapamientos.
+- `TIME-05`: fases canónicas `planificacion`, `ejecucion`, `verificacion`; `desarrollo` y `pruebas` quedan como alias. Tipos `esfuerzo` y `ventana`.
+- `TIME-08` y `TIME-09`: el plan aprobado confirma el envío; en modo ejecución sin plan la propuesta se aplica por defecto, salvo negativa. Se documenta `TIME-09`, que faltaba en el archivo.
+- Manifiesto de reglas 1.6.0 con `TIME-10` y `TIME-11`.
+
+### script
+- `ClickUpTime.ps1`: fases genéricas, `Register-ClickUpTimeEntry` con inicio/fin explícitos, `Get-ClickUpTaskTimeInventory`, validación de ventanas y solapamientos, y store schema 2 compatible con el 1.
+- `check-updates.ps1` informa `cambio_mayor` y `renombre_requerido`.
+- `doctor.ps1` acepta extensiones heredadas y avisa la migración.
+- `install.ps1`, `install-project.ps1` y la plantilla usan la convención nueva.
+
+### docs
+- `SKILL.md`, reglas, workflows y referencia de API actualizados al modelo genérico y al nombre nuevo.
+- `README.md`, `WELCOME.md`, `AGENTS.md`, `docs/ARCHITECTURE.md` y `docs/MAINTENANCE.md` con rutas y flujo de migración.
+
 ## [1.8.0] - 2026-12-08
 
 ### regla
@@ -105,7 +131,7 @@ Tipos de cambio: `motor`, `regla`, `esquema`, `seguridad`, `script`, `docs`.
 ## [1.3.2] - 2026-12-05
 
 ### regla
-- Se elimina el límite de 60 líneas para las skills de extensión de proyecto. El requisito real es que declaren `extends: clickup-noc` y no dupliquen la skill global; la extensión puede ser tan larga como necesite el dominio.
+- Se elimina el límite de 60 líneas para las skills de extensión de proyecto. El requisito real es que declaren `extends: clickup-global-skill` y no dupliquen la skill global; la extensión puede ser tan larga como necesite el dominio.
 
 ### script
 - `doctor.ps1`: deja de fallar por longitud de la skill de extensión.
@@ -181,7 +207,7 @@ Tipos de cambio: `motor`, `regla`, `esquema`, `seguridad`, `script`, `docs`.
 
 ### regla
 - `GRD-07 · Precedencia`: skill del proyecto > skill global > defaults.
-- La skill del proyecto se declara con `extends: clickup-noc`, no supera 60 líneas y no puede desactivar `GRD-04`.
+- La skill del proyecto se declara con `extends: clickup-global-skill`, no supera 60 líneas y no puede desactivar `GRD-04`.
 - La precedencia se anuncia: "aplicando la skill del proyecto <slug>".
 
 ### motor

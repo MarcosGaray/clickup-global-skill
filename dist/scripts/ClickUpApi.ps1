@@ -50,6 +50,9 @@ function Get-ClickUpTokenPath {
 }
 
 function Get-ClickUpToken {
+    if ($env:CLICKUP_GLOBAL_TOKEN -and $env:CLICKUP_GLOBAL_TOKEN.Trim()) {
+        return $env:CLICKUP_GLOBAL_TOKEN.Trim()
+    }
     if ($env:CLICKUP_NOC_TOKEN -and $env:CLICKUP_NOC_TOKEN.Trim()) {
         return $env:CLICKUP_NOC_TOKEN.Trim()
     }
@@ -108,7 +111,7 @@ function Invoke-ClickUpHttp {
     $request = [System.Net.HttpWebRequest]::Create($Uri)
     $request.Method = $Method
     $request.Accept = 'application/json'
-    $request.UserAgent = 'clickup-noc/1.0'
+    $request.UserAgent = 'clickup-global-skill/2.0'
 
     foreach ($key in $Headers.Keys) {
         $request.Headers[$key] = $Headers[$key]

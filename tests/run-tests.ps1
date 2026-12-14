@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Tests de clickup-noc.
+    Tests de clickup-global-skill.
 
 .DESCRIPTION
     Verifica manifiesto, validación de perfil, instalación, actualización,
@@ -56,9 +56,9 @@ function Invoke-RepoScript {
     return $LASTEXITCODE
 }
 
-$tempRoot = Join-Path $env:TEMP ("clickup-noc-test-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$tempRoot = Join-Path $env:TEMP ("clickup-global-skill-test-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
-$env:CLICKUP_NOC_HOME = Join-Path $tempRoot 'config'
+$env:CLICKUP_GLOBAL_HOME = Join-Path $tempRoot 'config'
 
 try {
     Write-Host ''
@@ -165,6 +165,29 @@ try {
         Assert-Equal 'https://example.invalid/x' $u4 'URL absoluta'
     }
 
+    Test-Case 'la configuración legada se migra a la raíz nueva' {
+        $previousHome = $env:CLICKUP_GLOBAL_HOME
+        $migrationHome = Join-Path $tempRoot 'migration-home'
+        $legacyRoot = Join-Path $migrationHome '.legacy'
+        New-Item -ItemType Directory -Path $legacyRoot -Force | Out-Null
+        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+        $profile = Read-JsonFile (Join-Path $repoRoot 'examples\profile.demo.json')
+        [System.IO.File]::WriteAllText((Join-Path $legacyRoot 'profile.json'), ($profile | ConvertTo-Json -Depth 12), $utf8NoBom)
+        [System.IO.File]::WriteAllText((Join-Path $legacyRoot 'state.json'), '{"setup":{"completo":true}}', $utf8NoBom)
+
+        $env:CLICKUP_GLOBAL_HOME = $migrationHome
+        try {
+            $migrated = Invoke-ClickUpConfigMigration
+            Assert-True $migrated 'debería migrar'
+            Assert-True (Test-Path -LiteralPath (Join-Path $migrationHome 'profile.json')) 'falta el perfil nuevo'
+            Assert-True (Test-Path -LiteralPath (Join-Path $legacyRoot 'profile.json')) 'no debe borrar la configuración vieja'
+            Assert-True (Test-Path -LiteralPath (Join-Path $migrationHome 'migration.json')) 'falta la marca de migración'
+        }
+        finally {
+            $env:CLICKUP_GLOBAL_HOME = $previousHome
+        }
+    }
+
     Write-Host ''
     Write-Host 'Instalación y actualización'
 
@@ -175,12 +198,12 @@ try {
         Assert-Equal 0 $code 'install'
         Assert-True (Test-Path -LiteralPath (Join-Path $target 'SKILL.md')) 'falta SKILL.md'
         Assert-True (Test-Path -LiteralPath (Join-Path $target 'MANIFEST.json')) 'falta MANIFEST.json'
-        Assert-True (Test-Path -LiteralPath (Join-Path $env:CLICKUP_NOC_HOME 'profile.json')) 'falta perfil'
+        Assert-True (Test-Path -LiteralPath (Join-Path $env:CLICKUP_GLOBAL_HOME 'profile.json')) 'falta perfil'
         Assert-True (-not (Test-Path -LiteralPath (Join-Path $target 'profile.json'))) 'la configuración no debe vivir en el motor'
     }
 
     Test-Case 'la instalación no sobrescribe configuración existente' {
-        $profilePath = Join-Path $env:CLICKUP_NOC_HOME 'profile.json'
+        $profilePath = Join-Path $env:CLICKUP_GLOBAL_HOME 'profile.json'
         $profile = Read-JsonFile $profilePath
         $profile.empresa.nombre = 'Marcador'
         $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -194,7 +217,7 @@ try {
     }
 
     Test-Case 'la instalación registra origen y no borra versión al actualizar el registro' {
-        $statePath = Join-Path $env:CLICKUP_NOC_HOME 'state.json'
+        $statePath = Join-Path $env:CLICKUP_GLOBAL_HOME 'state.json'
         $state = Read-JsonFile $statePath
         $entry = @($state.instalaciones | Where-Object {
                 [System.IO.Path]::GetFullPath($_.target_dir).TrimEnd('\') -eq [System.IO.Path]::GetFullPath($target).TrimEnd('\')
@@ -230,7 +253,7 @@ try {
         $code = Invoke-RepoScript 'scripts\update.ps1' @('-TargetDir', $target, '-SourceDir', $source2, '-SkipDoctor', '-Quiet')
         Assert-Equal 0 $code 'update'
 
-        $profilePath = Join-Path $env:CLICKUP_NOC_HOME 'profile.json'
+        $profilePath = Join-Path $env:CLICKUP_GLOBAL_HOME 'profile.json'
         $after = Read-JsonFile $profilePath
         Assert-Equal 'Marcador' $after.empresa.nombre 'la configuración fue modificada'
 
@@ -241,7 +264,7 @@ try {
         Assert-True ($rule -match '9\.9\.9') 'el motor no se actualizó'
         Assert-True ($rule -notmatch 'editado') 'el archivo editado no fue reemplazado'
 
-        $conflicts = @(Get-ChildItem -LiteralPath (Join-Path $env:CLICKUP_NOC_HOME '_conflicts') -File)
+        $conflicts = @(Get-ChildItem -LiteralPath (Join-Path $env:CLICKUP_GLOBAL_HOME '_conflicts') -File)
         Assert-True ($conflicts.Count -ge 1) 'no se respaldó el archivo editado'
     }
 
@@ -250,7 +273,7 @@ try {
         $code = Invoke-RepoScript 'scripts\install.ps1' @('-TargetDir', $target2, '-AgentName', 'claude')
         Assert-Equal 0 $code 'install claude'
 
-        $state = Read-JsonFile (Join-Path $env:CLICKUP_NOC_HOME 'state.json')
+        $state = Read-JsonFile (Join-Path $env:CLICKUP_GLOBAL_HOME 'state.json')
         $installs = @($state.instalaciones)
         Assert-True ($installs.Count -ge 2) "instalaciones registradas: $($installs.Count)"
 
@@ -260,6 +283,55 @@ try {
         foreach ($t in @($target, $target2)) {
             $v = [System.IO.File]::ReadAllText((Join-Path $t 'VERSION'), [System.Text.Encoding]::UTF8).Trim()
             Assert-Equal '9.9.9' $v "versión en $t"
+        }
+    }
+
+    Test-Case 'la actualización migra extensiones configuradas' {
+        $profilePath = Join-Path $env:CLICKUP_GLOBAL_HOME 'profile.json'
+        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+        $profileBefore = [System.IO.File]::ReadAllText($profilePath, [System.Text.Encoding]::UTF8)
+        $projectRoot = Join-Path $tempRoot 'proyecto-ext'
+        $extDir = Join-Path $projectRoot '.agents\skills\clickup-noc-demo'
+        New-Item -ItemType Directory -Path $extDir -Force | Out-Null
+        $extLines = @(
+            '---',
+            'name: clickup-noc-demo',
+            'description: Demo.',
+            'extends: clickup-noc',
+            'project: demo',
+            'requires: ">=1.0.0"',
+            '---',
+            '',
+            '# Demo',
+            '',
+            'Contenido de dominio.',
+            'Referencia heredada: clickup-noc y %USERPROFILE%\.config\clickup-noc\token.'
+        )
+        [System.IO.File]::WriteAllText((Join-Path $extDir 'SKILL.md'), ($extLines -join "`n"), $utf8NoBom)
+
+        $profile = Read-JsonFile $profilePath
+        $profile.proyectos = @([pscustomobject]@{ slug = 'demo'; root = $projectRoot; area = 'demo'; skill = 'clickup-noc-demo' })
+        [System.IO.File]::WriteAllText($profilePath, ($profile | ConvertTo-Json -Depth 12), $utf8NoBom)
+
+        try {
+            $code = Invoke-RepoScript 'scripts\update.ps1' @('-SourceDir', $source2, '-SkipDoctor', '-Quiet')
+            Assert-Equal 0 $code 'update con extensión'
+
+            $newExt = Join-Path $projectRoot '.agents\skills\clickup-global-skill-demo'
+            Assert-True (Test-Path -LiteralPath $newExt) 'no se renombró la extensión'
+            $content = [System.IO.File]::ReadAllText((Join-Path $newExt 'SKILL.md'), [System.Text.Encoding]::UTF8)
+            Assert-True ($content -match 'name: clickup-global-skill-demo') 'name no actualizado'
+            Assert-True ($content -match 'extends: clickup-global-skill') 'extends no actualizado'
+            Assert-True ($content -match 'requires: ">=9.9.9"') 'requires no actualizado'
+            Assert-True ($content -match 'Contenido de dominio') 'se perdió el contenido de dominio'
+            Assert-True ($content -match 'clickup-global-skill') 'no se actualizaron las referencias al nombre nuevo'
+            Assert-True ($content -notmatch 'clickup-noc') 'quedaron referencias al nombre anterior'
+
+            $afterProfile = Read-JsonFile $profilePath
+            Assert-Equal 'clickup-global-skill-demo' ([string]@($afterProfile.proyectos)[0].skill) 'profile.skill no actualizado'
+        }
+        finally {
+            [System.IO.File]::WriteAllText($profilePath, $profileBefore, $utf8NoBom)
         }
     }
 
@@ -319,7 +391,7 @@ try {
             $upstream = (& git -C $download for-each-ref --format='%(upstream:short)' refs/heads/main)
             Assert-Equal 'origin/main' $upstream 'upstream'
 
-            $state = Read-JsonFile (Join-Path $env:CLICKUP_NOC_HOME 'state.json')
+            $state = Read-JsonFile (Join-Path $env:CLICKUP_GLOBAL_HOME 'state.json')
             $entry = @($state.instalaciones | Where-Object {
                     [System.IO.Path]::GetFullPath($_.target_dir).TrimEnd('\') -eq [System.IO.Path]::GetFullPath($target).TrimEnd('\')
                 })[0]
@@ -353,8 +425,8 @@ try {
     Test-Case 'check-updates compara, avisa y respeta el throttle' {
         $updatesHome = Join-Path $tempRoot 'updates'
         New-Item -ItemType Directory -Path $updatesHome -Force | Out-Null
-        $prevHome = $env:CLICKUP_NOC_HOME
-        $env:CLICKUP_NOC_HOME = $updatesHome
+        $prevHome = $env:CLICKUP_GLOBAL_HOME
+        $env:CLICKUP_GLOBAL_HOME = $updatesHome
         $utf8 = New-Object System.Text.UTF8Encoding($false)
         try {
             $state = [ordered]@{
@@ -368,6 +440,8 @@ try {
             $json = (($output -join "`n") | ConvertFrom-Json)
             Assert-True ($json.ok -eq $true) "check-updates: $($json.error)"
             Assert-True ($json.hay_actualizacion -eq $true) 'debe detectar la versión nueva'
+            Assert-True ($json.cambio_mayor -eq $true) 'debe marcar el cambio mayor'
+            Assert-True ($json.renombre_requerido -eq $true) 'debe marcar la migración de nombre'
             Assert-Equal '99.0.0' $json.remota 'versión remota'
 
             $saved = Read-JsonFile (Join-Path $updatesHome 'state.json')
@@ -384,7 +458,7 @@ try {
             Assert-True ($json.hay_actualizacion -eq $false) 'no debe haber actualización'
         }
         finally {
-            $env:CLICKUP_NOC_HOME = $prevHome
+            $env:CLICKUP_GLOBAL_HOME = $prevHome
         }
     }
 
@@ -392,7 +466,7 @@ try {
     Write-Host 'Permisos'
 
     Test-Case 'sin configuración completa no se puede escribir' {
-        $statePath = Join-Path $env:CLICKUP_NOC_HOME 'state.json'
+        $statePath = Join-Path $env:CLICKUP_GLOBAL_HOME 'state.json'
         $state = Read-JsonFile $statePath
         $state.setup.completo = $false
         $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -404,7 +478,7 @@ try {
     }
 
     Test-Case 'con configuración completa pero sin permiso no se puede escribir' {
-        $statePath = Join-Path $env:CLICKUP_NOC_HOME 'state.json'
+        $statePath = Join-Path $env:CLICKUP_GLOBAL_HOME 'state.json'
         $state = Read-JsonFile $statePath
         $state.setup.completo = $true
         $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -432,7 +506,7 @@ try {
     }
 
     Test-Case 'revocar un permiso lo deshabilita' {
-        $doc = Read-JsonFile (Join-Path $env:CLICKUP_NOC_HOME 'grants.json')
+        $doc = Read-JsonFile (Join-Path $env:CLICKUP_GLOBAL_HOME 'grants.json')
         $grant = @($doc.grants | Where-Object { $_.list_id -eq 'LISTA' })[0]
         Revoke-ClickUpGrant -Id $grant.id
 
@@ -494,7 +568,7 @@ try {
     }
 
     Test-Case 'la decisión marca zona restringida' {
-        $profilePath = Join-Path $env:CLICKUP_NOC_HOME 'profile.json'
+        $profilePath = Join-Path $env:CLICKUP_GLOBAL_HOME 'profile.json'
         $original = [System.IO.File]::ReadAllText($profilePath, [System.Text.Encoding]::UTF8)
         $profile = Read-JsonFile $profilePath
         $profile | Add-Member -NotePropertyName 'sensitive' -NotePropertyValue @([pscustomobject]@{ id = 'ZONA'; tipo = 'page'; clase = 'credenciales' }) -Force
@@ -522,7 +596,7 @@ try {
     }
 
     Test-Case 'la configuración incompleta bloquea la decisión' {
-        $statePath = Join-Path $env:CLICKUP_NOC_HOME 'state.json'
+        $statePath = Join-Path $env:CLICKUP_GLOBAL_HOME 'state.json'
         $state = Read-JsonFile $statePath
         $state.setup.completo = $false
         $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -587,20 +661,21 @@ try {
     $noExtRoot = Join-Path $projectsBase 'noext'
     $longRoot = Join-Path $projectsBase 'long'
     $legacyRoot = Join-Path $projectsBase 'legacy'
+    $legacyExtRoot = Join-Path $projectsBase 'legacyext'
 
-    foreach ($root in @($okRoot, $noExtRoot, $longRoot, $legacyRoot)) {
+    foreach ($root in @($okRoot, $noExtRoot, $longRoot, $legacyRoot, $legacyExtRoot)) {
         New-Item -ItemType Directory -Path (Join-Path $root '.agents\skills') -Force | Out-Null
     }
 
     $utf8 = New-Object System.Text.UTF8Encoding($false)
 
-    $okDir = Join-Path $okRoot '.agents\skills\clickup-noc-ok'
+    $okDir = Join-Path $okRoot '.agents\skills\clickup-global-skill-ok'
     New-Item -ItemType Directory -Path $okDir -Force | Out-Null
     $okLines = @(
         '---',
-        'name: clickup-noc-ok',
+        'name: clickup-global-skill-ok',
         'description: Reglas del proyecto ok.',
-        'extends: clickup-noc',
+        'extends: clickup-global-skill',
         'project: ok',
         'requires: ">=1.0.0"',
         '---',
@@ -611,14 +686,14 @@ try {
     )
     [System.IO.File]::WriteAllText((Join-Path $okDir 'SKILL.md'), ($okLines -join "`n"), $utf8)
 
-    $noExtDir = Join-Path $noExtRoot '.agents\skills\clickup-noc-noext'
+    $noExtDir = Join-Path $noExtRoot '.agents\skills\clickup-global-skill-noext'
     New-Item -ItemType Directory -Path $noExtDir -Force | Out-Null
-    $noExtLines = @('---', 'name: clickup-noc-noext', 'description: Sin extends.', '---', '', '# Noext')
+    $noExtLines = @('---', 'name: clickup-global-skill-noext', 'description: Sin extends.', '---', '', '# Noext')
     [System.IO.File]::WriteAllText((Join-Path $noExtDir 'SKILL.md'), ($noExtLines -join "`n"), $utf8)
 
-    $longDir = Join-Path $longRoot '.agents\skills\clickup-noc-long'
+    $longDir = Join-Path $longRoot '.agents\skills\clickup-global-skill-long'
     New-Item -ItemType Directory -Path $longDir -Force | Out-Null
-    $longLines = @('---', 'name: clickup-noc-long', 'description: Demasiado larga.', 'extends: clickup-noc', '---', '')
+    $longLines = @('---', 'name: clickup-global-skill-long', 'description: Demasiado larga.', 'extends: clickup-global-skill', '---', '')
     for ($i = 0; $i -lt 70; $i++) { $longLines += "- linea $i" }
     [System.IO.File]::WriteAllText((Join-Path $longDir 'SKILL.md'), ($longLines -join "`n"), $utf8)
 
@@ -627,6 +702,21 @@ try {
     $legacyLines = @('---', 'name: clickup-task-lifecycle', 'description: Skill ajeno.', '---', '', '# Legacy')
     [System.IO.File]::WriteAllText((Join-Path $legacyDir 'SKILL.md'), ($legacyLines -join "`n"), $utf8)
 
+    $legacyExtDir = Join-Path $legacyExtRoot '.agents\skills\clickup-noc-legacyext'
+    New-Item -ItemType Directory -Path $legacyExtDir -Force | Out-Null
+    $legacyExtLines = @(
+        '---',
+        'name: clickup-noc-legacyext',
+        'description: Extensión legada.',
+        'extends: clickup-noc',
+        'project: legacyext',
+        'requires: ">=1.0.0"',
+        '---',
+        '',
+        '# LegacyExt'
+    )
+    [System.IO.File]::WriteAllText((Join-Path $legacyExtDir 'SKILL.md'), ($legacyExtLines -join "`n"), $utf8)
+
     $projectProfile = [ordered]@{
         schema_version = 1
         empresa        = [ordered]@{ team_id = 'DEMO_TEAM'; nombre = 'Demo' }
@@ -634,14 +724,15 @@ try {
         canales        = [ordered]@{ mcp = $true; api = $false }
         areas          = @([ordered]@{ id = 'demo'; nombre = 'Demo'; alcance = 'propia'; list_ids = @('DEMO_LIST') })
         proyectos      = @(
-            [ordered]@{ slug = 'ok'; root = $okRoot; area = 'demo'; skill = 'clickup-noc-ok' },
+            [ordered]@{ slug = 'ok'; root = $okRoot; area = 'demo'; skill = 'clickup-global-skill-ok' },
             [ordered]@{ slug = 'noext'; root = $noExtRoot; area = 'demo' },
             [ordered]@{ slug = 'long'; root = $longRoot; area = 'demo' },
-            [ordered]@{ slug = 'legacy'; root = $legacyRoot; area = 'demo' }
+            [ordered]@{ slug = 'legacy'; root = $legacyRoot; area = 'demo' },
+            [ordered]@{ slug = 'legacyext'; root = $legacyExtRoot; area = 'demo'; skill = 'clickup-noc-legacyext' }
         )
         propuestas     = [ordered]@{ list_id = 'DEMO_LIST' }
     }
-    [System.IO.File]::WriteAllText((Join-Path $env:CLICKUP_NOC_HOME 'profile.json'), ($projectProfile | ConvertTo-Json -Depth 12), $utf8)
+    [System.IO.File]::WriteAllText((Join-Path $env:CLICKUP_GLOBAL_HOME 'profile.json'), ($projectProfile | ConvertTo-Json -Depth 12), $utf8)
 
     Test-Case 'doctor valida las skills de proyecto' {
         $output = & $exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repoRoot 'dist\scripts\doctor.ps1') -Offline -Json
@@ -661,6 +752,10 @@ try {
         Assert-Equal 'FAIL' $legacy.Status 'un proyecto sin extensión debe fallar'
         Assert-True ($legacy.Detail -match 'extensión') 'el aviso debe explicar la falta de extensión'
 
+        $legacyExt = @($checks | Where-Object { $_.Check -eq 'Proyecto legacyext' })[0]
+        Assert-Equal 'WARN' $legacyExt.Status 'una extensión con el nombre anterior debe avisar, no fallar'
+        Assert-True ($legacyExt.Detail -match 'heredada|migrar') 'el aviso debe indicar la migración'
+
         Assert-True ($result.ok -eq $false) 'el resultado global debe reflejar los fallos'
     }
 
@@ -669,18 +764,18 @@ try {
         New-Item -ItemType Directory -Path $fresh -Force | Out-Null
         $code = Invoke-RepoScript 'scripts\install-project.ps1' @('-ProjectRoot', $fresh, '-Slug', 'fresh', '-ProjectName', 'Fresh')
         Assert-Equal 0 $code 'install-project'
-        $file = Join-Path $fresh '.agents\skills\clickup-noc-fresh\SKILL.md'
+        $file = Join-Path $fresh '.agents\skills\clickup-global-skill-fresh\SKILL.md'
         Assert-True (Test-Path -LiteralPath $file) 'no se creó el archivo'
         $content = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8)
-        Assert-True ($content -match 'extends: clickup-noc') 'falta extends'
-        Assert-True ($content -match 'name: clickup-noc-fresh') 'falta el nombre'
+        Assert-True ($content -match 'extends: clickup-global-skill') 'falta extends'
+        Assert-True ($content -match 'name: clickup-global-skill-fresh') 'falta el nombre'
     }
 
     Write-Host ''
     Write-Host 'Zonas restringidas y evidencia'
 
     Test-Case 'una zona restringida bloquea permisos y escrituras' {
-        $profilePath = Join-Path $env:CLICKUP_NOC_HOME 'profile.json'
+        $profilePath = Join-Path $env:CLICKUP_GLOBAL_HOME 'profile.json'
         $current = Read-JsonFile $profilePath
         $current | Add-Member -NotePropertyName 'sensitive' -NotePropertyValue @(
             [pscustomobject]@{ id = 'SENSITIVE'; tipo = 'list'; clase = 'credenciales'; nombre = 'Passwords' }
@@ -698,7 +793,7 @@ try {
     }
 
     Test-Case 'una zona restringida no puede ser un área' {
-        $profilePath = Join-Path $env:CLICKUP_NOC_HOME 'profile.json'
+        $profilePath = Join-Path $env:CLICKUP_GLOBAL_HOME 'profile.json'
         $current = Read-JsonFile $profilePath
         $current.areas = @([pscustomobject]@{ id = 'x'; nombre = 'X'; alcance = 'propia'; list_ids = @('SENSITIVE') })
         $errors = Test-ClickUpProfileShape -Profile $current
@@ -708,10 +803,10 @@ try {
     Test-Case 'sin token, la evidencia MCP cierra el diagnóstico' {
         $evHome = Join-Path $tempRoot 'ev'
         New-Item -ItemType Directory -Path $evHome -Force | Out-Null
-        $prevHome = $env:CLICKUP_NOC_HOME
-        $prevToken = $env:CLICKUP_NOC_TOKEN
-        $env:CLICKUP_NOC_HOME = $evHome
-        $env:CLICKUP_NOC_TOKEN = $null
+        $prevHome = $env:CLICKUP_GLOBAL_HOME
+        $prevToken = $env:CLICKUP_GLOBAL_TOKEN
+        $env:CLICKUP_GLOBAL_HOME = $evHome
+        $env:CLICKUP_GLOBAL_TOKEN = $null
         $utf8 = New-Object System.Text.UTF8Encoding($false)
 
         try {
@@ -763,8 +858,8 @@ try {
             Assert-True ($result2.ok -eq $true) 'sin token y sin evidencia no debe fallar'
         }
         finally {
-            $env:CLICKUP_NOC_HOME = $prevHome
-            $env:CLICKUP_NOC_TOKEN = $prevToken
+            $env:CLICKUP_GLOBAL_HOME = $prevHome
+            $env:CLICKUP_GLOBAL_TOKEN = $prevToken
         }
     }
 
@@ -821,7 +916,7 @@ try {
         $result = Send-ClickUpTimeEntry -Id $entry.id -SessionId 'time-f' -DryRun
         Assert-Equal 'TASK1' $result.payload.tid 'tid'
         Assert-True ($result.payload.duration -gt 0) 'duración inválida'
-        Assert-True ($result.payload.description -match '^\[desarrollo\]') 'la descripción debe indicar la fase'
+        Assert-True ($result.payload.description -match '^\[ejecucion\]') 'la descripción debe indicar la fase canónica'
     }
 
     Test-Case 'reenviar una entrada ya enviada no duplica' {
@@ -846,6 +941,69 @@ try {
         foreach ($p in $pending) {
             Assert-True ($p.duration_ms -gt 0) 'duración inválida en pendiente'
         }
+    }
+
+    Test-Case 'las fases heredadas se normalizan y las inválidas se rechazan' {
+        Assert-Equal 'ejecucion' (Resolve-ClickUpPhase 'desarrollo') 'alias desarrollo'
+        Assert-Equal 'verificacion' (Resolve-ClickUpPhase 'pruebas') 'alias pruebas'
+        Assert-Equal 'planificacion' (Resolve-ClickUpPhase 'planificacion') 'canónica'
+        $threw = $false
+        try { Resolve-ClickUpPhase 'inventada' | Out-Null } catch { $threw = $true }
+        Assert-True $threw 'debería rechazar una fase inválida'
+    }
+
+    Test-Case 'una ventana deducida se registra con fuente y confianza' {
+        $entry = Register-ClickUpTimeEntry -TaskId 'TASK-W' -ListId 'LISTA-TIME' `
+            -RecordType ventana -Start '2026-12-11T10:28:58-03:00' -End '2026-12-11T11:31:49-03:00' `
+            -Description 'Ventana del suceso' -Source 'log de monitoreo' -Confidence alta -SessionId 'time-w1'
+        Assert-Equal 'stopped' $entry.state 'estado'
+        Assert-Equal 'ventana' $entry.record_type 'tipo'
+        Assert-Equal '' $entry.phase 'la ventana no lleva fase'
+        Assert-Equal 3771000 (Get-ClickUpTimeDurationMs -Entry $entry) 'duración exacta'
+
+        $dry = Send-ClickUpTimeEntry -Id $entry.id -SessionId 'time-w1' -DryRun
+        Assert-True ($dry.payload.description -match '^\[ventana\]') 'prefijo de ventana'
+        Assert-True ($dry.payload.description -match 'fuente: log de monitoreo') 'fuente'
+        Assert-True ($dry.payload.description -match 'confianza: alta') 'confianza'
+    }
+
+    Test-Case 'una ventana inválida o solapada se rechaza' {
+        $threw = $false
+        try {
+            Register-ClickUpTimeEntry -TaskId 'TASK-W2' -RecordType ventana `
+                -Start '2026-12-11T11:00:00-03:00' -End '2026-12-11T10:00:00-03:00' -SessionId 'time-w2' | Out-Null
+        }
+        catch { $threw = $true }
+        Assert-True $threw 'debería rechazar fin anterior al inicio'
+
+        $threw = $false
+        try {
+            Register-ClickUpTimeEntry -TaskId 'TASK-W' -RecordType ventana `
+                -Start '2026-12-11T10:30:00-03:00' -End '2026-12-11T11:00:00-03:00' -SessionId 'time-w2' | Out-Null
+        }
+        catch { $threw = $true }
+        Assert-True $threw 'debería rechazar el solapamiento'
+
+        $threw = $false
+        try {
+            Register-ClickUpTimeEntry -TaskId 'TASK-W3' -RecordType ventana `
+                -Start '2026-12-10T00:00:00-03:00' -End '2026-12-11T12:00:00-03:00' -SessionId 'time-w2' | Out-Null
+        }
+        catch { $threw = $true }
+        Assert-True $threw 'debería rechazar una ventana mayor a 24 horas'
+    }
+
+    Test-Case 'los campos de tiempo se detectan por tipo y nombre' {
+        $fields = @(
+            [pscustomobject]@{ id = '1'; name = 'Fecha Planificación'; type = 'date'; type_config = $null },
+            [pscustomobject]@{ id = '2'; name = 'Impacto'; type = 'drop_down'; type_config = $null },
+            [pscustomobject]@{ id = '3'; name = 'Duración'; type = 'number'; type_config = $null },
+            [pscustomobject]@{ id = '4'; name = 'Notas'; type = 'text'; type_config = $null }
+        )
+        $defs = @(Get-ClickUpTimeFieldDefinitions -Fields $fields)
+        Assert-Equal 2 $defs.Count 'campos detectados'
+        Assert-True (@($defs | ForEach-Object name) -contains 'Fecha Planificación') 'fecha'
+        Assert-True (@($defs | ForEach-Object name) -contains 'Duración') 'duración'
     }
 
     Test-Case 'el cronómetro activo local se reporta' {

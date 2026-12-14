@@ -38,7 +38,7 @@ Reglas:
 - Al pasar a desarrollo: fecha de inicio de desarrollo.
 - Al cerrar: fecha de fin de desarrollo.
 - Nunca usar la fecha de cierre automática como fuente de verdad.
-- No se hace backfill de fechas históricas sin pedido explícito.
+- No se hace backfill de fechas históricas sin pedido explícito. La deducción de `TIME-11` aplica solo a la tarea que se está creando o cerrando, no a un barrido de tareas viejas.
 
 ## TASK-04 · Estimación
 

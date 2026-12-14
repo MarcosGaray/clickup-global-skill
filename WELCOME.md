@@ -1,4 +1,4 @@
-# Bienvenido a clickup-noc
+# Bienvenido a clickup-global-skill
 
 ## Qué abarca la skill global
 
@@ -6,7 +6,7 @@
 |---|---|---|---|
 | No actúa sola | Solo hace lo que pedís | Nada cambia sin tu decisión | A veces hay que pedir explícitamente |
 | Permisos por lista y acción | Habilita de a una | Control total sobre qué puede tocar | La configuración inicial lleva unos minutos |
-| Protege áreas ajenas | Pregunta antes de escribir fuera del NOC | No rompe el trabajo de otras áreas | Una pregunta más |
+| Protege áreas ajenas | Pregunta antes de escribir fuera de tu área | No rompe el trabajo de otras áreas | Una pregunta más |
 | Evidencia en la tarea | Lo hecho queda en el cuerpo, no en comentarios | Todo en un solo lugar, fácil de auditar | Tareas con cuerpos más largos |
 | Fechas con hora | Registra el momento real | Métricas y tiempos confiables | Depende de que la zona horaria esté bien |
 | Nunca borra sin confirmar | Doble confirmación | No se pierde nada por accidente | Borrar requiere un paso extra |

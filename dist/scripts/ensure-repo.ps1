@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Deja una carpeta de clickup-noc trackeando el repositorio remoto.
+    Deja una carpeta de clickup-global-skill trackeando el repositorio remoto.
 
 .DESCRIPTION
     Detecta si la carpeta es un clon o una descarga. Si no tiene .git, la

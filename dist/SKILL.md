@@ -1,9 +1,9 @@
 ---
-name: clickup-noc
+name: clickup-global-skill
 description: Opera espacios de trabajo ClickUp con guardarraíles verificables. Úsala para crear, actualizar, cerrar o auditar tareas, para configurar la skill en una máquina nueva, para otorgar o revocar permisos por lista y operación, o para diagnosticar estados, campos y jerarquía.
 ---
 
-# clickup-noc
+# clickup-global-skill
 
 ## Precondición
 
@@ -13,7 +13,7 @@ Está prohibido leer tareas, escribir, otorgar permisos o auditar antes de compl
 
 ## Precedencia
 
-1. **Skill del proyecto:** `<raíz>/.agents/skills/clickup-noc-<slug>/SKILL.md` con `extends: clickup-noc`.
+1. **Skill del proyecto:** `<raíz>/.agents/skills/clickup-global-skill-<slug>/SKILL.md` con `extends: clickup-global-skill`.
 2. **Esta skill (global).**
 3. **Defaults del motor.**
 
@@ -23,7 +23,9 @@ Todo proyecto que registre tareas en ClickUp **debe** tener su skill de extensi�
 
 Esta skill retiene el piso de plataforma: transporte, credenciales, codificación, y la prohibición de eliminar o archivar sin confirmación (`GRD-04`). Una skill de proyecto no puede desactivarlo.
 
-Si el proyecto tiene **varios** skills de ClickUp, se aplica la extensión (`clickup-noc-*`) por defecto. Si solo tiene uno **sin** `extends`, se aplica esta skill y se informa que falta la extensión. Nunca se pregunta cuál usar.
+Se acepta la convención heredada `clickup-noc-<slug>` con `extends: clickup-noc`. El agente la informa y ofrece migrarla a la convención nueva.
+
+Si el proyecto tiene **varios** skills de ClickUp, se aplica la extensión (`clickup-global-skill-*`) por defecto. Si solo tiene uno **sin** `extends`, se aplica esta skill y se informa que falta la extensión. Nunca se pregunta cuál usar.
 
 Cuando aplique una regla del proyecto, decilo: "aplicando la skill del proyecto <slug>".
 
@@ -34,7 +36,7 @@ Cuando aplique una regla del proyecto, decilo: "aplicando la skill del proyecto 
 | Configurar por primera vez | `workflows/setup-interview.md` |
 | Resolver la carpeta global de un agente | `reference/agents.md` |
 | Ver si hay una versión nueva | `scripts/check-updates.ps1` |
-| Reglas del proyecto actual | `.agents/skills/clickup-noc-<slug>/SKILL.md` |
+| Reglas del proyecto actual | `.agents/skills/clickup-global-skill-<slug>/SKILL.md` |
 | Crear una tarea | `workflows/create-task.md` |
 | Cerrar una tarea | `workflows/close-task.md` |
 | Auditar el espacio | `workflows/audit.md` |
@@ -60,7 +62,7 @@ No leas todo. Leé el archivo del caso y las reglas que ese archivo cite.
 8. **Cuerpo por sección.** Se reemplaza solo la sección que cambia. El reemplazo total requiere pedido explícito. `rules/05-evidence.md`.
 9. **Zonas restringidas.** Lo declarado como sensible no se lee, no se cita, no se copia y no se modifica. Credenciales: sin excepción. `rules/09-sensitive.md`.
 10. **Documentación en Docs.** Nunca se elimina ni se archiva un documento o página. `rules/10-docs.md`.
-11. **El tiempo se registra siempre.** Toda tarea con trabajo persistente lleva registro local por fase y entrada manual enviada al cerrar. Sin permiso `time_tracking` no se abre la entrada: se pide. Sin entrada enviada ni dispensa explícita, no hay estado terminal. `rules/08-time.md`.
+11. **El tiempo se registra siempre.** Toda tarea con trabajo persistente lleva registro local y entrada manual enviada al cerrar. Al crear o cerrar se inspeccionan los campos de tiempo y se propone el registro, cronometrado o deducido. Sin permiso `time_tracking` no se abre la entrada: se pide. Sin entrada enviada, propuesta aplicada o dispensa explícita, no hay estado terminal. `rules/08-time.md`.
 
 ## Matriz de canales
 
@@ -83,7 +85,8 @@ El canal API requiere token registrado. Si no hay token, todo se hace por MCP y 
 
 ```
 Motor    La carpeta donde el agente cargó esta skill (ver state.instalaciones)
-Config   %USERPROFILE%\.config\clickup-noc\
+Config   %USERPROFILE%\.config\clickup-global-skill\
+Legado   %USERPROFILE%\.config\clickup-noc\ (hasta migrar)
 Agentes  reference/agents.md
 ```
 
@@ -98,6 +101,7 @@ Al inicio de la primera operación de una sesión, si `state.setup.completo` es 
 - Si no hay versión nueva, seguir sin avisar.
 - Si hay una versión nueva, avisar en una línea y preguntar si actualizar. No bloquear la tarea.
 - La actualización solo se ejecuta con pedido explícito, siguiendo `workflows/update-engine.md`.
+- Si la versión nueva cambia el nombre o la convención de extensiones, la actualización migra el motor, la configuración y todas las extensiones de `profile.proyectos[]` después de una única confirmación.
 - Si el chequeo falla, ignorar y seguir. No reintentar en la misma sesión.
 
 ## Antes de cualquier escritura
@@ -116,13 +120,15 @@ Si falta cualquiera de los pasos, no se escribe.
 
 ## Cierre de una tarea
 
-Estado final, `Fecha Fin Desarrollo` con hora, evidencia en `## Evidencia`, y el cuerpo sin perder secciones existentes. Detalle en `workflows/close-task.md`.
+Estado final, fecha de fin con hora si la lista tiene campo, evidencia en `## Evidencia`, y el cuerpo sin perder secciones existentes. Detalle en `workflows/close-task.md`.
 
 ## Tiempo
 
 El cronómetro nativo es único por usuario: arrancar uno detiene el anterior. El agente **no lo usa**.
 
-Registra local, por sesión, y envía entradas manuales por API. Fases: planificación, desarrollo, pruebas.
+Registra local, por sesión, y envía entradas manuales por API. Fases canónicas: planificación, ejecución, verificación. Se aceptan `desarrollo` y `pruebas` como alias heredados. Tipos: `esfuerzo` (fase obligatoria) y `ventana` (período de un suceso, sin fase).
+
+Al crear o cerrar se inventaría el tiempo disponible y se incluye una propuesta de registro en el plan. En modo ejecución sin plan se aplica por defecto, salvo negativa del usuario.
 
 La fecha de planificación sale del inicio real del trabajo, no del momento en que se creó la tarea.
 

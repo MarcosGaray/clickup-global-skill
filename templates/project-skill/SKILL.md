@@ -1,9 +1,9 @@
 ---
-name: clickup-noc-<slug>
-description: Reglas de ClickUp del proyecto <nombre>. Complementa a clickup-noc y prevalece en reglas de dominio.
-extends: clickup-noc
+name: clickup-global-skill-<slug>
+description: Reglas de ClickUp del proyecto <nombre>. Complementa a clickup-global-skill y prevalece en reglas de dominio.
+extends: clickup-global-skill
 project: <slug>
-requires: ">=1.0.0"
+requires: ">=2.0.0"
 ---
 
 # ClickUp — <nombre>

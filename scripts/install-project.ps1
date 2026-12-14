@@ -4,7 +4,7 @@
     Instala el esqueleto de una skill de proyecto.
 
 .DESCRIPTION
-    Escribe .agents/skills/clickup-noc-<slug>/SKILL.md en el repositorio indicado.
+    Escribe .agents/skills/clickup-global-skill-<slug>/SKILL.md en el repositorio indicado.
     La skill del proyecto es un delta de la global: no la copia.
 
 .PARAMETER ProjectRoot
@@ -17,7 +17,7 @@
     Nombre visible. Si se omite, se usa el slug.
 
 .PARAMETER Requires
-    Versión mínima de clickup-noc. Por defecto ">=1.0.0".
+    Versión mínima de clickup-global-skill. Por defecto ">=1.0.0".
 
 .EXAMPLE
     .\install-project.ps1 -ProjectRoot C:\dev\demo -Slug demo -ProjectName "Demo"
@@ -27,7 +27,7 @@ param(
     [Parameter(Mandatory = $true)][string]$ProjectRoot,
     [Parameter(Mandatory = $true)][string]$Slug,
     [string]$ProjectName,
-    [string]$Requires = '>=1.0.0',
+    [string]$Requires = '>=2.0.0',
     [switch]$Force
 )
 
@@ -48,7 +48,7 @@ if (-not (Test-Path -LiteralPath $template)) {
     throw "Falta la plantilla: $template"
 }
 
-$targetDir = Join-Path $ProjectRoot ('.agents\skills\clickup-noc-' + $Slug)
+$targetDir = Join-Path $ProjectRoot ('.agents\skills\clickup-global-skill-' + $Slug)
 $targetFile = Join-Path $targetDir 'SKILL.md'
 
 if ((Test-Path -LiteralPath $targetFile) -and -not $Force) {
@@ -62,7 +62,7 @@ if (-not (Test-Path -LiteralPath $targetDir)) {
 $content = [System.IO.File]::ReadAllText($template, [System.Text.Encoding]::UTF8)
 $content = $content.Replace('<slug>', $Slug)
 $content = $content.Replace('<nombre>', $ProjectName)
-$content = $content.Replace('>=1.0.0', $Requires)
+$content = $content.Replace('>=2.0.0', $Requires)
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 [System.IO.File]::WriteAllText($targetFile, $content, $utf8)

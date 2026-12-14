@@ -122,7 +122,7 @@ Si acepta:
 
 1. Pedir la ruta del archivo donde guardó su token personal. **Nunca el token en el chat.**
 2. Leer el archivo y validar con `GET user`.
-3. Guardar el token en `%USERPROFILE%\.config\clickup-noc\token`.
+3. Guardar el token en `%USERPROFILE%\.config\clickup-global-skill\token`.
 4. Verificar que devuelve el mismo usuario que el MCP. Si no coincide, detenerse.
 5. `canales.api = true`.
 
@@ -223,8 +223,9 @@ Para cada proyecto elegido:
 1. Pedir el directorio local. Verificar que existe.
 2. Guardar `slug`, `root`, `area` y las listas asociadas.
 3. **Crear la skill de extensión. Es obligatoria.** No hay opción de dejarlo sin vincular.
-   - Destino: `<repo>/.agents/skills/clickup-noc-<slug>/SKILL.md`.
-   - Si ya existe y declara `extends: clickup-noc`, registrarla y no tocarla.
+   - Destino: `<repo>/.agents/skills/clickup-global-skill-<slug>/SKILL.md`.
+   - Si ya existe y declara `extends: clickup-global-skill`, registrarla y no tocarla.
+   - Si existe con el nombre heredado `clickup-noc-<slug>` y declara `extends: clickup-noc`, registrarla como legado y ofrecer migrarla con `scripts\update.ps1`.
    - Si no existe, crearla con `scripts\install-project.ps1` y pedir al usuario los identificadores. La entrevista no los inventa.
 4. Si el proyecto ya tiene otro skill de ClickUp, informarlo. **No se modifica, no se depreca y no se borra.** La extensión se aplica por defecto.
 
@@ -264,7 +265,7 @@ Paso completado: `permisos`.
 ## Paso 7 · Cierre
 
 1. **Mostrar un resumen** antes de escribir: áreas con sus listas, documentos, zonas restringidas, proyectos y permisos. Una sola confirmación. Si algo está mal, se corrige y se vuelve a mostrar.
-2. **Evidencia.** Sin token es obligatoria: escribir `%USERPROFILE%\.config\clickup-noc\evidence\mcp.json` con usuario, zona horaria, workspace, listas con estados y campos, y documentos. Con token es opcional y sirve de auditoría. Formato en `verify-mcp.md`.
+2. **Evidencia.** Sin token es obligatoria: escribir `%USERPROFILE%\.config\clickup-global-skill\evidence\mcp.json` con usuario, zona horaria, workspace, listas con estados y campos, y documentos. Con token es opcional y sirve de auditoría. Formato en `verify-mcp.md`.
 3. Ejecutar `doctor.ps1`.
 4. Si falla por algo corregible (un id mal copiado, un estado inexistente), corregir **la configuración**, nunca el motor.
 5. Si falla por otra causa, informar y pedir soporte. No se marca completo.

@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Instala el motor de clickup-noc.
+    Instala el motor de clickup-global-skill.
 
 .DESCRIPTION
     Copia dist/ al directorio de instalación y crea la configuración local si
@@ -23,7 +23,7 @@
 #>
 
 param(
-    [string]$TargetDir = (Join-Path $env:USERPROFILE '.config\opencode\skill\clickup-noc'),
+    [string]$TargetDir = (Join-Path $env:USERPROFILE '.config\opencode\skill\clickup-global-skill'),
     [string]$AgentName = 'opencode',
     [string]$SourceRepo = '',
     [switch]$Force

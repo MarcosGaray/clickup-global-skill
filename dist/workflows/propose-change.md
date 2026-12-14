@@ -12,7 +12,7 @@ Cuando el usuario pide un comportamiento que la skill no contempla, o propone un
 
 ### 1. Escribir la propuesta local
 
-Archivo: `%USERPROFILE%\.config\clickup-noc\proposals\<hash>.md`
+Archivo: `%USERPROFILE%\.config\clickup-global-skill\proposals\<hash>.md`
 
 ```markdown
 # <título corto>

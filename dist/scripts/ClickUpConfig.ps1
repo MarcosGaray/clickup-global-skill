@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Configuración local de clickup-noc.
+    Configuración local de clickup-global-skill.
 
 .DESCRIPTION
     Rutas, lectura y escritura atómica de profile.json, state.json y grants.json,
@@ -13,11 +13,80 @@
 
 Set-StrictMode -Version Latest
 
-function Get-ClickUpConfigRoot {
+function Get-ClickUpCanonicalConfigRoot {
+    if ($env:CLICKUP_GLOBAL_HOME -and $env:CLICKUP_GLOBAL_HOME.Trim()) {
+        return [System.IO.Path]::GetFullPath($env:CLICKUP_GLOBAL_HOME)
+    }
+    return (Join-Path $env:USERPROFILE '.config\clickup-global-skill')
+}
+
+function Get-ClickUpLegacyConfigRoot {
     if ($env:CLICKUP_NOC_HOME -and $env:CLICKUP_NOC_HOME.Trim()) {
         return [System.IO.Path]::GetFullPath($env:CLICKUP_NOC_HOME)
     }
+    if ($env:CLICKUP_GLOBAL_HOME -and $env:CLICKUP_GLOBAL_HOME.Trim()) {
+        return (Join-Path ([System.IO.Path]::GetFullPath($env:CLICKUP_GLOBAL_HOME)) '.legacy')
+    }
     return (Join-Path $env:USERPROFILE '.config\clickup-noc')
+}
+
+function Get-ClickUpConfigRoot {
+    $canonical = Get-ClickUpCanonicalConfigRoot
+    if ($env:CLICKUP_GLOBAL_HOME -and $env:CLICKUP_GLOBAL_HOME.Trim()) { return $canonical }
+    $legacy = Get-ClickUpLegacyConfigRoot
+    if (Test-Path -LiteralPath (Join-Path $canonical 'profile.json')) { return $canonical }
+    if (Test-Path -LiteralPath (Join-Path $legacy 'profile.json')) { return $legacy }
+    return $canonical
+}
+
+function Invoke-ClickUpConfigMigration {
+    <#
+    .SYNOPSIS
+        Copia la configuración legada a la raíz nueva sin borrar la anterior.
+    #>
+    param([switch]$Force)
+
+    $legacy = Get-ClickUpLegacyConfigRoot
+    $canonical = Get-ClickUpCanonicalConfigRoot
+    if ([System.IO.Path]::GetFullPath($legacy).TrimEnd('\') -eq [System.IO.Path]::GetFullPath($canonical).TrimEnd('\')) { return $false }
+    if (-not (Test-Path -LiteralPath (Join-Path $legacy 'profile.json'))) { return $false }
+    if ((Test-Path -LiteralPath (Join-Path $canonical 'profile.json')) -and -not $Force) { return $false }
+
+    if (-not (Test-Path -LiteralPath $canonical)) {
+        New-Item -ItemType Directory -Path $canonical -Force | Out-Null
+    }
+
+    foreach ($item in @(Get-ChildItem -LiteralPath $legacy -Force -ErrorAction SilentlyContinue)) {
+        $dest = Join-Path $canonical $item.Name
+        if ($item.PSIsContainer) {
+            if (-not (Test-Path -LiteralPath $dest)) {
+                Copy-Item -LiteralPath $item.FullName -Destination $dest -Recurse -Force
+            }
+            else {
+                foreach ($file in @(Get-ChildItem -LiteralPath $item.FullName -Recurse -File -ErrorAction SilentlyContinue)) {
+                    $rel = $file.FullName.Substring($item.FullName.Length).TrimStart('\')
+                    $target = Join-Path $dest $rel
+                    if (-not (Test-Path -LiteralPath $target)) {
+                        $parent = Split-Path -Parent $target
+                        if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
+                        Copy-Item -LiteralPath $file.FullName -Destination $target -Force
+                    }
+                }
+            }
+        }
+        elseif (-not (Test-Path -LiteralPath $dest)) {
+            Copy-Item -LiteralPath $item.FullName -Destination $dest -Force
+        }
+    }
+
+    $marker = [ordered]@{
+        desde   = $legacy
+        hacia   = $canonical
+        fecha   = (Get-Date).ToString('o')
+        version = '2.0.0'
+    }
+    Write-ClickUpJson -Path (Join-Path $canonical 'migration.json') -Object $marker
+    return $true
 }
 
 function Get-ClickUpConfigPath {
@@ -65,6 +134,7 @@ function New-ClickUpConfig {
     #>
     param([switch]$Force)
 
+    $null = Invoke-ClickUpConfigMigration
     $root = Get-ClickUpConfigRoot
     foreach ($d in @($root, (Join-Path $root 'proposals'), (Join-Path $root 'pending_registry'), (Join-Path $root '_conflicts'))) {
         if (-not (Test-Path -LiteralPath $d)) {
@@ -266,6 +336,25 @@ function Set-ClickUpInstallation {
         if ($SourceRepo) { $entry['source_repo'] = $SourceRepo }
         if ($SourceRemote) { $entry['source_remote'] = $SourceRemote }
         [void]$list.Add([pscustomobject]$entry)
+    }
+
+    $state | Add-Member -NotePropertyName 'instalaciones' -NotePropertyValue @($list) -Force
+    Write-ClickUpJson -Path $statePath -Object $state
+}
+
+function Remove-ClickUpInstallation {
+    param([Parameter(Mandatory = $true)][string]$TargetDir)
+
+    $statePath = Get-ClickUpConfigPath 'state.json'
+    $state = Get-ClickUpState
+    if ($null -eq $state) { return }
+
+    $normalized = [System.IO.Path]::GetFullPath($TargetDir).TrimEnd('\')
+    $list = New-Object System.Collections.ArrayList
+    foreach ($item in @(Get-Prop $state 'instalaciones' @())) {
+        $dir = [string](Get-Prop $item 'target_dir' '')
+        if ($dir -and [System.IO.Path]::GetFullPath($dir).TrimEnd('\') -eq $normalized) { continue }
+        [void]$list.Add($item)
     }
 
     $state | Add-Member -NotePropertyName 'instalaciones' -NotePropertyValue @($list) -Force

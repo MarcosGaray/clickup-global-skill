@@ -67,6 +67,16 @@ Subir `VERSION` en el mismo commit. Un cambio de contenido es un cambio de parch
 - El aviso de versión nueva no actualiza. La actualización sigue siendo explícita.
 - Probar `ensure-repo` contra un repo bare local; no depender de la red en tests.
 
+## Migración de nombre o de esquema de extensiones
+
+Si una versión cambia el nombre de la skill o la convención de extensiones:
+
+1. Subir la versión mayor en `VERSION`.
+2. Documentar la migración en `CHANGELOG.md`, `RELEASES.md` y `workflows/update-engine.md`.
+3. Implementar la migración en `scripts/update.ps1`: instalaciones, configuración y `profile.proyectos[]`.
+4. Probar con una instalación y una extensión ficticias: migración, idempotencia, `-DryRun`, proyecto inexistente y `requires` mayor.
+5. Mantener las referencias viejas como legado durante al menos una versión.
+
 ## Publicación
 
 ```powershell
@@ -88,12 +98,12 @@ Después: commit, tag `vX.Y.Z`, push. El tag es lo que consumen los usuarios.
 Cada repositorio de desarrollo puede tener su propia skill, que complementa a la global:
 
 ```
-<repo>/.agents/skills/clickup-noc-<slug>/SKILL.md
+<repo>/.agents/skills/clickup-global-skill-<slug>/SKILL.md
 ```
 
 Reglas:
 
-- Declara `extends: clickup-noc`, `project: <slug>` y `requires: ">=x.y.z"`.
+- Declara `extends: clickup-global-skill`, `project: <slug>` y `requires: ">=x.y.z"`.
 - Sin límite de líneas. Lo que importa es que sea un delta coherente, no una copia.
 - No puede desactivar `GRD-04`.
 - Se crea con `scripts\install-project.ps1 -ProjectRoot <ruta> -Slug <slug>`.

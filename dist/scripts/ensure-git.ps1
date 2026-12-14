@@ -62,6 +62,7 @@ function Get-ExistingGit {
     }
     if ($env:LOCALAPPDATA) {
         [void]$candidates.Add((Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd\git.exe'))
+        [void]$candidates.Add((Join-Path $env:LOCALAPPDATA 'clickup-global-skill\git\cmd\git.exe'))
         [void]$candidates.Add((Join-Path $env:LOCALAPPDATA 'clickup-noc\git\cmd\git.exe'))
     }
 
@@ -103,7 +104,7 @@ function Install-WithWinget {
 function Install-MinGit {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-    $destination = Join-Path $env:LOCALAPPDATA 'clickup-noc\git'
+    $destination = Join-Path $env:LOCALAPPDATA 'clickup-global-skill\git'
     $gitExe = Join-Path $destination 'cmd\git.exe'
     if (Test-Path -LiteralPath $gitExe) {
         Add-UserPath (Join-Path $destination 'cmd')
@@ -111,7 +112,7 @@ function Install-MinGit {
     }
 
     $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/git-for-windows/git/releases/latest' `
-        -Headers @{ 'User-Agent' = 'clickup-noc' } -TimeoutSec 30 -ErrorAction Stop
+        -Headers @{ 'User-Agent' = 'clickup-global-skill' } -TimeoutSec 30 -ErrorAction Stop
     $asset = @($release.assets | Where-Object {
             $_.name -match '^MinGit-.*-64-bit\.zip$' -and $_.name -notmatch 'busybox'
         })[0]
@@ -119,10 +120,10 @@ function Install-MinGit {
         throw 'No se encontró el paquete MinGit para descargar.'
     }
 
-    $zip = Join-Path $env:TEMP ('clickup-noc-mingit-' + [guid]::NewGuid().ToString('N') + '.zip')
+    $zip = Join-Path $env:TEMP ('clickup-global-skill-mingit-' + [guid]::NewGuid().ToString('N') + '.zip')
     try {
         Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -UseBasicParsing `
-            -Headers @{ 'User-Agent' = 'clickup-noc' } -TimeoutSec 120 -ErrorAction Stop
+            -Headers @{ 'User-Agent' = 'clickup-global-skill' } -TimeoutSec 120 -ErrorAction Stop
         if (Test-Path -LiteralPath $destination) {
             Remove-Item -LiteralPath $destination -Recurse -Force
         }

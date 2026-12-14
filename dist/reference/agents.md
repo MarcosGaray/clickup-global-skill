@@ -43,6 +43,6 @@ Notas:
 
 ## Configuración compartida
 
-- `%USERPROFILE%\.config\clickup-noc\` es única para todos los agentes.
+- `%USERPROFILE%\.config\clickup-global-skill\` es única para todos los agentes.
 - El MCP se conecta aparte en cada agente.
 - Instalar en otro agente no duplica `profile.json`, `grants.json` ni `state.json`.

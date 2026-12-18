@@ -4,6 +4,7 @@ Cambios que se ven al usar la skill. El detalle técnico está en [CHANGELOG.md]
 
 | Versión | Fecha | Lo más importante |
 |---|---|---|
+| 2.1.0 | 2026-12-18 | Tiempo de documentación con agente IA como entrada aparte (nota `documentacion`) |
 | 2.0.1 | 2026-12-14 | Corrige falso solapamiento con entradas legadas sin tarea |
 | 2.0.0 | 2026-12-14 | Renombre a clickup-global-skill, tiempo genérico y migración automática |
 | 1.8.0 | 2026-12-08 | Registro de tiempo obligatorio en el motor global |
@@ -18,6 +19,12 @@ Cambios que se ven al usar la skill. El detalle técnico está en [CHANGELOG.md]
 | 1.2.0 | 2026-12-04 | Registro de tiempo local |
 | 1.1.0 | 2026-12-04 | Skills por proyecto |
 | 1.0.0 | 2026-12-04 | Versión inicial |
+
+## v2.1.0
+
+- Al registrar o documentar una tarea con agente IA se agrega una entrada manual de tiempo separada en la misma tarea con nota `documentacion`.
+- La duración es palabras del prompt que explican la tarea y piden documentar × 5 s, más el tiempo real de acción del agente hasta terminar la documentación.
+- Se conserva la precisión en segundos o milisegundos y se informa el desglose en `## Evidencia`.
 
 ## v2.0.1
 

@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/). Versionado se
 
 Tipos de cambio: `motor`, `regla`, `esquema`, `seguridad`, `script`, `docs`.
 
+## [2.1.0] - 2026-12-18
+
+### regla
+- `TIME-12`: al registrar o documentar una tarea con agente IA se agrega una entrada manual separada con nota `documentacion`; duración = palabras de los prompts que explican y piden documentar × 5 s + tiempo real desde el envío del prompt hasta el fin de la documentación.
+- Manifiesto de reglas 1.7.0 con `TIME-12`.
+
+### docs
+- `SKILL.md`, `rules/08-time.md`, `workflows/track-time.md` y `RELEASES.md` actualizados con el tiempo de documentación.
+
 ## [2.0.1] - 2026-12-14
 
 ### script

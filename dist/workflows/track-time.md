@@ -26,6 +26,7 @@ El agente registra **localmente** y envía **entradas manuales** por API.
 | Cierra la tarea | Cerrar la última, escribir fecha de fin, enviar |
 | El usuario lo pide | Cerrar y enviar lo que esté abierto |
 | La tarea ya ocurrió | Deducir y proponer entradas (`esfuerzo` y/o `ventana`) |
+| Se registra o documenta una tarea con IA | Agregar una entrada manual separada con nota `documentacion` (`TIME-12`) |
 
 ## Inspección de los campos de tiempo
 
@@ -76,6 +77,17 @@ Una tarea de incidente o evento puede llevar dos entradas:
 |---|---|---|
 | `ventana` | — | Duración real del suceso, según la evidencia. |
 | `esfuerzo` | `ejecucion` | Trabajo del agente para analizar, documentar o cerrar. |
+
+### Documentación con agente IA
+
+Al registrar o documentar una tarea con un agente IA se agrega, además de la entrada de ejecución de la tarea, una entrada manual separada con nota `documentacion` (`TIME-12`):
+
+- `T_palabras = P × 5 s`, donde `P` son las palabras de los prompts del usuario que explican la tarea y piden registrarla o documentarla (se suman todos los prompts del mismo registro).
+- `T_agente = t_fin_documentación − t_inicio_prompt`: tiempo real desde el envío del primer prompt o inicio de la planificación hasta la última respuesta que deja la documentación terminada.
+- `T_documentación = T_palabras + T_agente`.
+- Inicio = envío del primer prompt; fin = inicio + `T_documentación`; descripción exacta `documentacion`.
+- Precisión en segundos o milisegundos; no redondear. No tocar el cronómetro nativo.
+- En `## Evidencia` incluir `P`, tiempo de palabras, tiempo del agente, total e ID de la entrada.
 
 ## Antes de abrir una entrada
 

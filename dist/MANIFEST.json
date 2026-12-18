@@ -1,6 +1,6 @@
 {
-    "version":  "2.0.1",
-    "generated":  "2026-12-14T14:30:55.4168707-03:00",
+    "version":  "2.1.0",
+    "generated":  "2026-12-18T09:08:41.2306803-03:00",
     "files":  {
                   "areas/_template.md":  "853eae289fea21e7fc5f5768a5c661f8709d7390b6b01734c5dbb0797ff06ab1",
                   "reference/agents.md":  "fd97ea4c561e5dfc450bc063c9a154733c44a4b61dce2ee9661c4b1585b50c54",
@@ -14,10 +14,10 @@
                   "rules/05-evidence.md":  "1c5f862354ae75a4e28bb8fc8a1e276b1079a2c8c3b9c06be3f6bc5a378a99fa",
                   "rules/06-audit.md":  "acc959ee6470d991f41697f34d0d10f418c44d4a9b7fc3e9aa6fbe6cd1d45009",
                   "rules/07-escalation.md":  "153f87c8804a3e9d69041a852b6697df19e99e437a4935178bbd3da5681be784",
-                  "rules/08-time.md":  "bee5905ff31b06ecfd72f0474273440b14aca0878b57ec7698087a8176a07c10",
+                  "rules/08-time.md":  "962a8d2d8ab229012a112593b1a1c516496f8a01311f17d86e5b3b0ac9aa1911",
                   "rules/09-sensitive.md":  "a0384f0bd84671f5078d8acdf85768d6f028ffb9912690094b83c38f549bb5f6",
                   "rules/10-docs.md":  "32912df981d86f093272552b3e8287b1c05c462748c9cb92d17f15763ed2e74c",
-                  "rules-manifest.json":  "0566072452b66a2e1056e11f6163e373047d65ec4fb303568e86886236377199",
+                  "rules-manifest.json":  "d4327c8632d1b2a56bd9097ac89d582d0d28c4568ed630d4ba446af1fed4dfc8",
                   "scripts/check-updates.ps1":  "229c8ba2ce49cc361893f54cf6a9a2637b5294ee2848fa5415e633100bfc2a96",
                   "scripts/check-write.ps1":  "9fb75bac65ae71d9483c8e5f55436f66a3250ebf1c6576f553cba541da051958",
                   "scripts/ClickUpApi.ps1":  "ea3d4d7043cc212566b080b4eb7d8a4c38355773576e17c8d8f914dac886edca",
@@ -26,13 +26,13 @@
                   "scripts/doctor.ps1":  "af8c930567e533f99c7dee8b769a143e69afbac15a9c02dee4d82084b1871438",
                   "scripts/ensure-git.ps1":  "fe16712ca2a091c013804d9d1d8abb565875fe3ff4fd8e880524e6aea48a57bd",
                   "scripts/ensure-repo.ps1":  "3305dc53017aa2f0e72a49d2f552542d59bb3a4661c565f99a0fe4d4a9931b0e",
-                  "SKILL.md":  "c09811e5c4bbfcc53e287ee784b2091716241019780c8fc13afc5cf7296357b5",
+                  "SKILL.md":  "450312839c415dfc0b56b8fef410dc1d407bac272ad43bb7a6a00baed94a9694",
                   "workflows/audit.md":  "24c4a71e3513fbb6b315ec335c3e35c203e84f8c81467839cd6451cbe55ffb0a",
                   "workflows/close-task.md":  "a768c5f22157fff10caa1dad014bc0495aa329808fe5886490a4a904b7fc6d0d",
                   "workflows/create-task.md":  "a85373ff51da88e60cc5bebf796688fbf941cf95f3dc77914d82920269bffec7",
                   "workflows/propose-change.md":  "669c85efbd34f4c99409bbf7de418b73f6bd4ecefa0ad01617aaea4e89dc0993",
                   "workflows/setup-interview.md":  "8590e1bb1b9a663f0dc33512504ec1f30c7add56f8932b11d94d190a9384806a",
-                  "workflows/track-time.md":  "d1bb628a704fe4e93dda42f8d357989841156d37f1348a3d9049df3cc0cda530",
+                  "workflows/track-time.md":  "b0093fcd2953224f719f1facb4b7d0e4acb693f895da72063e00f34e4411297f",
                   "workflows/update-engine.md":  "558447b2ae29cedf18cc6fc69040a798452b7cc297af94a3a248e87fc7e62040",
                   "workflows/verify-mcp.md":  "26c4f8565ec54621f433259f1b36dac5e41889e3a3ca8e856978a787109cdf3a"
               }

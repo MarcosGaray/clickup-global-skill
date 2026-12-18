@@ -63,6 +63,7 @@ No leas todo. Leé el archivo del caso y las reglas que ese archivo cite.
 9. **Zonas restringidas.** Lo declarado como sensible no se lee, no se cita, no se copia y no se modifica. Credenciales: sin excepción. `rules/09-sensitive.md`.
 10. **Documentación en Docs.** Nunca se elimina ni se archiva un documento o página. `rules/10-docs.md`.
 11. **El tiempo se registra siempre.** Toda tarea con trabajo persistente lleva registro local y entrada manual enviada al cerrar. Al crear o cerrar se inspeccionan los campos de tiempo y se propone el registro, cronometrado o deducido. Sin permiso `time_tracking` no se abre la entrada: se pide. Sin entrada enviada, propuesta aplicada o dispensa explícita, no hay estado terminal. `rules/08-time.md`.
+12. **Tiempo de documentación con IA.** Al registrar o documentar una tarea se agrega una entrada manual separada con nota `documentacion`: palabras del prompt × 5 s + tiempo de acción del agente. `rules/08-time.md`.
 
 ## Matriz de canales
 
@@ -131,5 +132,7 @@ Registra local, por sesión, y envía entradas manuales por API. Fases canónica
 Al crear o cerrar se inventaría el tiempo disponible y se incluye una propuesta de registro en el plan. En modo ejecución sin plan se aplica por defecto, salvo negativa del usuario.
 
 La fecha de planificación sale del inicio real del trabajo, no del momento en que se creó la tarea.
+
+Al registrar o documentar una tarea con agente IA, además del tiempo de ejecución se envía una entrada manual separada con nota `documentacion` calculada según `TIME-12`.
 
 Detalle en `rules/08-time.md` y `workflows/track-time.md`.

@@ -1,6 +1,6 @@
 # Tiempo
 
-> Reglas `TIME-01` a `TIME-11`.
+> Reglas `TIME-01` a `TIME-12`.
 
 ## TIME-01 · El cronómetro nativo no se toca
 
@@ -125,9 +125,34 @@ Límites: máximo 24 horas por entrada, sin solapamiento con otras entradas de l
 
 La deducción no es obligatoria. Si el usuario rechaza, se escribe `Tiempo: dispensa (motivo)` en `## Evidencia` y no se inventan duraciones.
 
+## TIME-12 · Tiempo de documentación con agente IA
+
+Aplica a toda tarea registrada o documentada por un agente de IA en cualquier lista del workspace.
+
+Además de la entrada de tiempo de ejecución de la tarea, se registra una **entrada manual separada** en la misma tarea con descripción exacta `documentacion`. No reemplaza ni modifica la entrada de tiempo de la tarea.
+
+Fórmula:
+
+- `P` = cantidad de palabras de los prompts del usuario que explican la tarea y piden registrarla o documentarla. Si hay varios prompts en el mismo registro, se suman todas las palabras.
+- `T_palabras = P × 5 s`.
+- `T_agente = t_fin_documentación − t_inicio_prompt`: tiempo real desde el envío del primer prompt (o inicio de la planificación) hasta el cierre de la última respuesta que deja la documentación terminada, incluyendo planificación, ejecución y verificación.
+- `T_documentación = T_palabras + T_agente`.
+
+Registro:
+
+- Entrada manual, nunca cronómetro nativo.
+- Inicio = `t_inicio_prompt`; fin = inicio + `T_documentación`.
+- Descripción/nota exacta: `documentacion`.
+- Conservar la precisión en segundos o milisegundos con el canal que la preserve (API v2 de time entries). No redondear el valor guardado.
+- Si el usuario dispensa esta entrada, dejar `Documentación: dispensa (motivo)` en `## Evidencia`.
+
+En `## Evidencia` se registra el desglose: `P` palabras, tiempo de palabras, tiempo del agente, total documentación e ID de la entrada de ClickUp.
+
 ## Evidencia del tiempo
 
 El cuerpo de la tarea incluye, en `## Evidencia`, el total registrado y el desglose por fase o ventana con los identificadores de las entradas de ClickUp. También indica el modo (`cronometrado` o `deducido`) y la fuente cuando corresponde.
+
+La entrada de documentación (`TIME-12`) se informa aparte con `P`, tiempo de palabras, tiempo del agente e ID de ClickUp.
 
 Si el usuario dispensa el registro, se escribe `Tiempo: dispensa (motivo)` con sus palabras.
 

@@ -1,6 +1,6 @@
 {
-    "version":  "1.6.0",
-    "generated":  "2026-12-14",
+    "version":  "1.7.0",
+    "generated":  "2026-12-18",
     "rules":  [
                   {
                       "id":  "GRD-01",
@@ -351,6 +351,13 @@
                       "title":  "Tiempo deducido de la evidencia",
                       "immutable":  false,
                       "since":  "2.0.0"
+                  },
+                  {
+                      "id":  "TIME-12",
+                      "file":  "rules/08-time.md",
+                      "title":  "Tiempo de documentación con agente IA",
+                      "immutable":  false,
+                      "since":  "2.1.0"
                   },
                   {
                       "id":  "SEC-01",

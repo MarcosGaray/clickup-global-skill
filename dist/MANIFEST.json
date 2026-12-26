@@ -1,10 +1,10 @@
 {
-    "version":  "2.1.0",
-    "generated":  "2026-12-18T09:08:41.2306803-03:00",
+    "version":  "2.2.0",
+    "generated":  "2026-12-26T08:53:01.3346996-03:00",
     "files":  {
                   "areas/_template.md":  "853eae289fea21e7fc5f5768a5c661f8709d7390b6b01734c5dbb0797ff06ab1",
                   "reference/agents.md":  "fd97ea4c561e5dfc450bc063c9a154733c44a4b61dce2ee9661c4b1585b50c54",
-                  "reference/clickup-api.md":  "f2e5cdc4cae551c04e844f2c2d00bd13976b0ac4c2210895a811cf381ce9aa38",
+                  "reference/clickup-api.md":  "0f4a3670ef011011283368e9a756fcbd09c3731a9acdb94d1e19f13ca0b2d373",
                   "REPOSITORY":  "70bafb9ee7c4ba8f628c9cae8acdbc5a2b1a600562edac085ab572555d8ffb84",
                   "rules/00-principles.md":  "7928d71f255d71183e20d730f5eb7b59b20febeacfb04dfde88f0f5bbf8d8d4e",
                   "rules/01-auth-mcp.md":  "6b7d1510551d4c90311005f0d82886ec4e091c35bb7668053e720bd7fcb20345",
@@ -26,7 +26,7 @@
                   "scripts/doctor.ps1":  "af8c930567e533f99c7dee8b769a143e69afbac15a9c02dee4d82084b1871438",
                   "scripts/ensure-git.ps1":  "fe16712ca2a091c013804d9d1d8abb565875fe3ff4fd8e880524e6aea48a57bd",
                   "scripts/ensure-repo.ps1":  "3305dc53017aa2f0e72a49d2f552542d59bb3a4661c565f99a0fe4d4a9931b0e",
-                  "SKILL.md":  "450312839c415dfc0b56b8fef410dc1d407bac272ad43bb7a6a00baed94a9694",
+                  "SKILL.md":  "83c516702329dc09f363b38235cbd3041cf6ecbe7eef66957b25e4b1c6bd20c1",
                   "workflows/audit.md":  "24c4a71e3513fbb6b315ec335c3e35c203e84f8c81467839cd6451cbe55ffb0a",
                   "workflows/close-task.md":  "a768c5f22157fff10caa1dad014bc0495aa329808fe5886490a4a904b7fc6d0d",
                   "workflows/create-task.md":  "a85373ff51da88e60cc5bebf796688fbf941cf95f3dc77914d82920269bffec7",

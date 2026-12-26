@@ -47,6 +47,7 @@ Cuando aplique una regla del proyecto, decilo: "aplicando la skill del proyecto 
 | Actualizar el motor | `workflows/update-engine.md` |
 | Entender una regla | `rules/<archivo>.md` |
 | Endpoints, campos y errores | `reference/clickup-api.md` |
+| Escribir en ClickUp Chat (canales y formato: negrita `**texto**`, cursiva `*texto*`) | `reference/clickup-api.md` |
 
 No leas todo. Leé el archivo del caso y las reglas que ese archivo cite.
 
@@ -78,6 +79,7 @@ No leas todo. Leé el archivo del caso y las reglas que ese archivo cite.
 | Fechas con hora | API |
 | Barrido de más de 20 tareas | API |
 | Verificación masiva | API |
+| Enviar mensajes a Chat | API v3 (ver `reference/clickup-api.md`) |
 | Resto de la sesión tras agotar el MCP | API |
 
 El canal API requiere token registrado. Si no hay token, todo se hace por MCP y el diagnóstico valida la evidencia registrada. `rules/03-call-economy.md`.

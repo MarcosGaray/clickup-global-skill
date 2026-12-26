@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/). Versionado se
 
 Tipos de cambio: `motor`, `regla`, `esquema`, `seguridad`, `script`, `docs`.
 
+## [2.2.0] - 2026-12-26
+
+### docs
+- `reference/clickup-api.md`: nueva sección de ClickUp Chat API v3 (canales, envío, lectura y detalle) y tabla de formato normalizado por ClickUp: `**texto**` es negrita, `*texto*` pasa a `_texto_` (cursiva), `__texto__` se normaliza a `**texto**`, `***texto***` a `**_texto_**` y `<b>/<strong>` quedan literales.
+- `SKILL.md`: acceso directo en el orden de lectura y matriz de canales para mensajes de Chat con formato; prueba de formato recomendada por Self DM.
+
 ## [2.1.0] - 2026-12-18
 
 ### regla

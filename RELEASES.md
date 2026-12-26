@@ -4,6 +4,7 @@ Cambios que se ven al usar la skill. El detalle técnico está en [CHANGELOG.md]
 
 | Versión | Fecha | Lo más importante |
 |---|---|---|
+| 2.2.0 | 2026-12-26 | Formato de mensajes en ClickUp Chat documentado: negrita con `**texto**`, cursiva con `*texto*` |
 | 2.1.0 | 2026-12-18 | Tiempo de documentación con agente IA como entrada aparte (nota `documentacion`) |
 | 2.0.1 | 2026-12-14 | Corrige falso solapamiento con entradas legadas sin tarea |
 | 2.0.0 | 2026-12-14 | Renombre a clickup-global-skill, tiempo genérico y migración automática |
@@ -19,6 +20,12 @@ Cambios que se ven al usar la skill. El detalle técnico está en [CHANGELOG.md]
 | 1.2.0 | 2026-12-04 | Registro de tiempo local |
 | 1.1.0 | 2026-12-04 | Skills por proyecto |
 | 1.0.0 | 2026-12-04 | Versión inicial |
+
+## v2.2.0
+
+- La referencia de API documenta ClickUp Chat v3: listar canales, enviar mensajes, leer el detalle normalizado y probar por Self DM.
+- Formato de texto en ClickUp Chat: `**texto**` es negrita (forma canónica), `*texto*` es cursiva, `__texto__` se normaliza a `**texto**`, `***texto***` a `**_texto_**`; `<b>` y `<strong>` se muestran literales.
+- El orden de lectura de la skill indica dónde consultar el formato antes de escribir mensajes en Chat.
 
 ## v2.1.0
 

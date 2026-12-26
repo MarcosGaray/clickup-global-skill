@@ -131,3 +131,32 @@ La entrada manual usa `tid`, `start`, `end`, `duration`, `description` y `billab
 El cronómetro nativo nunca se inicia ni se detiene desde la skill. Solo se lee para detectar conflictos.
 
 Los campos de tiempo de una lista se descubren con `GET list/{list_id}/field`. No se asumen nombres ni IDs: se filtran por tipo fecha/duración/estimación y por nombre relacionado.
+
+## Chat (API v3) y formato de mensajes
+
+El Chat no existe en API v2 (`/api/v2/workspaces/.../chat/...` devuelve 404). Usar `https://api.clickup.com/api/v3` con el mismo token personal en el header `Authorization` (crudo, sin `Bearer`).
+
+| Acción | Endpoint |
+|---|---|
+| Listar canales | `GET /workspaces/{workspace_id}/chat/channels?types=CHANNEL&limit=100` |
+| Enviar mensaje | `POST /workspaces/{workspace_id}/chat/channels/{channel_id}/messages` |
+| Leer mensajes | `GET /workspaces/{workspace_id}/chat/channels/{channel_id}/messages?limit=10` |
+| Detalle de un mensaje | `GET /workspaces/{workspace_id}/chat/messages/{message_id}` |
+| Self DM | `POST /workspaces/{workspace_id}/chat/channels/direct_message` con `{ "user_ids": [] }` |
+
+- `types` es sensible a mayúsculas: `CHANNEL`, `DM`, `GROUP_DM`.
+- Enviar: `{ "type": "message", "content": "texto UTF-8" }`. El mensaje se publica como el usuario del token, no como bot.
+- `GET .../chat/messages/{message_id}` devuelve el `content` **normalizado** por ClickUp: sirve para validar formato sin abrir la UI.
+
+### Formato de texto
+
+| Enviado en `content` | Normalizado por ClickUp | Render |
+|---|---|---|
+| `**texto**` | `**texto**` | **negrita** (forma canónica) |
+| `*texto*` | `_texto_` | cursiva |
+| `__texto__` | `**texto**` | negrita (normalizada a doble asterisco) |
+| `***texto***` | `**_texto_**` | negrita + cursiva |
+| `<b>texto</b>` / `<strong>texto</strong>` | sin cambios | literal; no es sintaxis de ClickUp |
+
+- Para negrita usar siempre `**...**`; un asterisco simple `*...*` se renderiza en cursiva.
+- Pruebas de formato: preferir Self DM; no publicar mensajes de prueba en canales de equipo sin pedido explícito y no borrar mensajes sin autorización.

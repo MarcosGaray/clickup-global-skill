@@ -20,13 +20,18 @@
 
 .PARAMETER Force
     Reinstala el motor aunque ya exista. No toca la configuración.
+
+.PARAMETER SkipAutoUpdateTask
+    No registra la tarea programada de actualización automática al iniciar sesión.
+    Se usa en las pruebas.
 #>
 
 param(
     [string]$TargetDir = (Join-Path $env:USERPROFILE '.config\opencode\skill\clickup-global-skill'),
     [string]$AgentName = 'opencode',
     [string]$SourceRepo = '',
-    [switch]$Force
+    [switch]$Force,
+    [switch]$SkipAutoUpdateTask
 )
 
 Set-StrictMode -Version Latest
@@ -71,6 +76,17 @@ Copy-Item -Path (Join-Path $dist '*') -Destination $TargetDir -Recurse -Force
 . (Join-Path $dist 'scripts\ClickUpConfig.ps1')
 $configRoot = New-ClickUpConfig
 Set-ClickUpInstallation -AgentName $AgentName -TargetDir $TargetDir -Version $version -SourceRepo $SourceRepo -SourceRemote $sourceRemote
+
+$autoUpdateTask = Join-Path $PSScriptRoot 'install-autoupdate-task.ps1'
+if (-not $SkipAutoUpdateTask -and (Test-Path -LiteralPath $autoUpdateTask)) {
+    try {
+        & $autoUpdateTask -RepoRoot $repoRoot | Out-Null
+        Write-Host 'Actualización automática: tarea programada al iniciar sesión registrada.' -ForegroundColor Green
+    }
+    catch {
+        Write-Host ('Aviso: no se pudo registrar la actualización automática: ' + $_.Exception.Message) -ForegroundColor Yellow
+    }
+}
 
 Write-Host ''
 Write-Host ("Motor instalado: {0}" -f $TargetDir) -ForegroundColor Green

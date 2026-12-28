@@ -194,7 +194,7 @@ try {
     $target = Join-Path $tempRoot 'skill'
 
     Test-Case 'instalación limpia' {
-        $code = Invoke-RepoScript 'scripts\install.ps1' @('-TargetDir', $target)
+        $code = Invoke-RepoScript 'scripts\install.ps1' @('-TargetDir', $target, '-SkipAutoUpdateTask')
         Assert-Equal 0 $code 'install'
         Assert-True (Test-Path -LiteralPath (Join-Path $target 'SKILL.md')) 'falta SKILL.md'
         Assert-True (Test-Path -LiteralPath (Join-Path $target 'MANIFEST.json')) 'falta MANIFEST.json'
@@ -209,7 +209,7 @@ try {
         $utf8 = New-Object System.Text.UTF8Encoding($false)
         [System.IO.File]::WriteAllText($profilePath, ($profile | ConvertTo-Json -Depth 12), $utf8)
 
-        $code = Invoke-RepoScript 'scripts\install.ps1' @('-TargetDir', $target, '-Force')
+        $code = Invoke-RepoScript 'scripts\install.ps1' @('-TargetDir', $target, '-Force', '-SkipAutoUpdateTask')
         Assert-Equal 0 $code 'install -Force'
 
         $after = Read-JsonFile $profilePath
@@ -270,7 +270,7 @@ try {
 
     Test-Case 'un segundo agente se registra y se actualiza junto con el primero' {
         $target2 = Join-Path $tempRoot 'skill-claude'
-        $code = Invoke-RepoScript 'scripts\install.ps1' @('-TargetDir', $target2, '-AgentName', 'claude')
+        $code = Invoke-RepoScript 'scripts\install.ps1' @('-TargetDir', $target2, '-AgentName', 'claude', '-SkipAutoUpdateTask')
         Assert-Equal 0 $code 'install claude'
 
         $state = Read-JsonFile (Join-Path $env:CLICKUP_GLOBAL_HOME 'state.json')

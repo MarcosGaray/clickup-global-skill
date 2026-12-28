@@ -54,7 +54,7 @@ Subir `VERSION` en el mismo commit. Un cambio de contenido es un cambio de parch
 
 - Las rutas por defecto y las señales de reconocimiento viven en `dist/reference/agents.md`.
 - La skill es genérica: el agente se reconoce o pregunta. No agregar lógica por agente en los scripts.
-- Si un agente cambia su carpeta global, actualizar la referencia y el Paso 0/Paso 8 de `setup-interview.md`.
+- Si un agente cambia su carpeta global, actualizar la referencia y el paso 1 (entorno) / paso de otros agentes de `setup-interview.md`.
 - `install.ps1` es un copiador genérico: recibe `-TargetDir` y `-AgentName`, no detecta agentes por sí solo.
 - Antigravity tiene dos superficies: App (`~/.gemini/config/skills`) y CLI (`~/.gemini/skills`, `~/.gemini/antigravity-cli/skills`). No mezclarlas.
 

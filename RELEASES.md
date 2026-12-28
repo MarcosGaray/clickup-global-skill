@@ -4,6 +4,7 @@ Cambios que se ven al usar la skill. El detalle técnico está en [CHANGELOG.md]
 
 | Versión | Fecha | Lo más importante |
 |---|---|---|
+| 2.3.0 | 2026-12-28 | Entrevista en lenguaje llano, en 5 pasos y sin preguntas técnicas; actualización automática al iniciar sesión |
 | 2.2.0 | 2026-12-26 | Formato de mensajes en ClickUp Chat documentado: negrita con `**texto**`, cursiva con `*texto*` |
 | 2.1.0 | 2026-12-18 | Tiempo de documentación con agente IA como entrada aparte (nota `documentacion`) |
 | 2.0.1 | 2026-12-14 | Corrige falso solapamiento con entradas legadas sin tarea |
@@ -20,6 +21,16 @@ Cambios que se ven al usar la skill. El detalle técnico está en [CHANGELOG.md]
 | 1.2.0 | 2026-12-04 | Registro de tiempo local |
 | 1.1.0 | 2026-12-04 | Skills por proyecto |
 | 1.0.0 | 2026-12-04 | Versión inicial |
+
+## v2.3.0
+
+- La entrevista de configuración se agrupa en 5 pasos en lenguaje llano: Conectar ClickUp, Dónde trabajás, Proyectos, Permisos y Cierre.
+- Ya no pregunta por documentación ni páginas: se descubren al usarlas por primera vez (ahí se registra el documento y se pide el permiso para editar páginas).
+- Zonas sensibles: una sola pregunta, sin clasificaciones técnicas.
+- Permisos: opciones para marcar sobre las listas detectadas; archivar y eliminar siguen fuera de la entrevista.
+- Si algo no se puede verificar, avisa en lenguaje llano y sigue; reconfigurar se hace por partes.
+- Los ids internos del progreso y el orden canónico no cambian: la configuración existente se reanuda igual.
+- Actualización automática al iniciar sesión: una tarea programada consulta el repositorio, baja los cambios y los instala en todos los agentes.
 
 ## v2.2.0
 

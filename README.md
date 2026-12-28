@@ -65,7 +65,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update.ps1
 
 El motor se reemplaza. Tu configuración se conserva; si la versión nueva cambia la raíz de configuración, se migra sin borrar la anterior. Si editaste un archivo del motor a mano, se respalda en `_conflicts/` antes de continuar.
 
-La skill consulta si hay una versión nueva una vez al día y te avisa. No actualiza sola: la actualización la decidís vos. Cuando el cambio es de nombre mayor, la actualización migra el motor, la configuración y todas las extensiones configuradas en `profile.proyectos[]` después de una única confirmación.
+Al instalar se registra la tarea programada de Windows `ClickUp-GlobalSkill-AutoUpdate`: se ejecuta al iniciar sesión, consulta el repositorio, baja los cambios y los instala en todos los agentes registrados. Deja el resultado en `%USERPROFILE%\.config\clickup-global-skill\logs\auto-update.log`. Para quitarla: `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-autoupdate-task.ps1 -Unregister`.
+
+La skill también consulta si hay una versión nueva una vez al día y te avisa. Cuando el cambio es de nombre mayor, la actualización migra el motor, la configuración y todas las extensiones configuradas en `profile.proyectos[]` después de una única confirmación.
 
 ## Dónde vive tu configuración
 

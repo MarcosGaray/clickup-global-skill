@@ -2,7 +2,7 @@
 
 ## Cuándo
 
-Cuando el usuario lo pide explícitamente, incluso si la skill acaba de avisar que hay una versión nueva. Nunca de forma automática, nunca en medio de una tarea.
+Cuando el usuario lo pide explícitamente, cuando acepta el aviso de versión nueva, o automáticamente al iniciar sesión mediante la tarea programada que registra `install.ps1` (ver "Actualización automática al iniciar sesión"). No se ejecuta en medio de una tarea.
 
 ## Aviso de versión nueva
 
@@ -124,6 +124,22 @@ Se dispara cuando `check-updates.ps1` informa `cambio_mayor` o `renombre_requeri
 7. Informar: motor actualizado, configuración migrada, instalaciones actualizadas, extensiones migradas, omitidas y conflictos.
 8. Conservar la carpeta y la configuración viejas como respaldo hasta confirmación explícita de borrado.
 9. Si el manifiesto de reglas cambió, pedir aceptación antes de volver a escribir.
+
+## Actualización automática al iniciar sesión
+
+`scripts\install.ps1` registra, al instalar el motor, la tarea programada `ClickUp-GlobalSkill-AutoUpdate` (al iniciar sesión del usuario actual). La tarea ejecuta `scripts\auto-update.ps1` a través de un lanzador silencioso (`<config>\auto-update.vbs`).
+
+Qué hace `auto-update.ps1`:
+
+1. `git fetch` en el repositorio fuente y compara la rama local con `origin/<rama>`.
+2. Si no hay cambios, termina sin tocar nada.
+3. Si hay cambios, los baja con avance rápido (`merge --ff-only`). Si el repo está sucio o divergió, no toca nada y lo registra.
+4. Ejecuta `scripts\update.ps1` sin argumentos: actualiza todas las instalaciones registradas en `state.json` (todos los agentes).
+5. Deja el resultado en `%USERPROFILE%\.config\clickup-global-skill\logs\auto-update.log`.
+
+Nunca acepta reglas nuevas por su cuenta: si el manifiesto de reglas cambió, la skill queda en lectura hasta que el usuario acepte. Nunca toca `profile.json`, `grants.json` ni `state.json`.
+
+Para re-registrar la tarea: `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-autoupdate-task.ps1`. Para quitarla: el mismo script con `-Unregister`.
 
 ## Si algo sale mal
 

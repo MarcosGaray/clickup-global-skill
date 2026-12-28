@@ -4,6 +4,19 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es/1.1.0/). Versionado se
 
 Tipos de cambio: `motor`, `regla`, `esquema`, `seguridad`, `script`, `docs`.
 
+## [2.3.0] - 2026-12-28
+
+### script
+- `scripts/auto-update.ps1`: consulta el repositorio (`git fetch`), baja los cambios en avance rápido y ejecuta `scripts/update.ps1` para actualizar todas las instalaciones registradas en `state.json` (todos los agentes). Deja log en `%USERPROFILE%\.config\clickup-global-skill\logs\auto-update.log`. No acepta reglas nuevas ni toca la configuración.
+- `scripts/install-autoupdate-task.ps1`: crea el lanzador silencioso `<config>\auto-update.vbs` y registra la tarea programada `ClickUp-GlobalSkill-AutoUpdate` (al iniciar sesión del usuario). Con `-Unregister` la elimina.
+- `scripts/install.ps1`: registra la tarea al instalar; nuevo parámetro `-SkipAutoUpdateTask` para pruebas.
+
+### docs
+- `workflows/setup-interview.md`: entrevista reescrita en lenguaje llano y agrupada en 5 pasos para el usuario (Conectar ClickUp, Dónde trabajás, Proyectos, Permisos, Cierre). Los ids internos y el orden canónico de `setup.pasos_completados` no cambian.
+- Ya no pregunta por documentación ni páginas: se descubren al usarlas la primera vez y ahí se registra el documento y se pide el permiso `documentar`.
+- Zonas sensibles con una sola pregunta (sin clasificación técnica); permisos con opciones para marcar sobre las listas detectadas (multiple choice); identificadores por link o nombre; lo prescindible no frena la entrevista; reconfiguración por partes; anexo técnico aparte.
+- `docs/MAINTENANCE.md`: referencia actualizada a los pasos de `setup-interview.md`.
+
 ## [2.2.0] - 2026-12-26
 
 ### docs

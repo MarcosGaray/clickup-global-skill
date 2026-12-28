@@ -84,6 +84,8 @@ La skill es genérica. El motor se instala en la carpeta global de skills del ag
 - `ensure-repo.ps1` detecta clon o descarga, inicializa `.git` si hace falta y deja la rama siguiendo `origin` sin tocar el working tree. Nunca hace `pull`.
 - `check-updates.ps1` consulta `VERSION` remota y guarda `motor.ultimo_chequeo`. Intervalo: 24 horas.
 - El aviso de versión nueva no actualiza: la actualización se ejecuta solo con pedido explícito y sigue `workflows/update-engine.md`.
+- `scripts/auto-update.ps1` (herramienta del repo): lo ejecuta la tarea programada `ClickUp-GlobalSkill-AutoUpdate` (al iniciar sesión) que registra `install.ps1`. Consulta el repositorio (`git fetch`), baja los cambios en avance rápido y ejecuta `scripts/update.ps1` sin argumentos para actualizar todas las instalaciones. No acepta reglas nuevas por su cuenta. Log: `%USERPROFILE%\.config\clickup-global-skill\logs\auto-update.log`.
+- `scripts/install-autoupdate-task.ps1` registra o elimina (`-Unregister`) la tarea y deja el lanzador silencioso `<config>\auto-update.vbs`.
 
 ## Migración de esquema
 
